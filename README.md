@@ -27,6 +27,12 @@ The agent skills I use every day with Claude Code, by Zachary Walsh. Each one is
 | [social-log](social-log) | Writes a plain-language build log entry after every commit, across all my projects. |
 | [social-draft](social-draft) | Turns a week of the build log into draft posts. It never posts anything. |
 
+## Work
+
+| Skill | What it does |
+|---|---|
+| [ooo-catchup](ooo-catchup) | After time off, pulls unread Slack (DMs, mentions, replies to my threads) and email through Zapier MCP into a sheet sorted by urgency, with checkboxes. Trashes calendar invite email and cold sales email. |
+
 ## Install
 
 Clone the repo, then link the skills you want into Claude Code's skills folder:
