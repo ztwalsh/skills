@@ -101,6 +101,8 @@ The shell template is in `shell/` beside this file, with `DESIGN.md`. The wirefr
   `playground/wire/`, adding any that are missing.
   **Never overwrite `playground/shell-tokens.css` or `playground/DESIGN.md`:** they are the owner's to
   customize. If the new shell needs a token the file lacks, add that token and say so.
+  Then run sync, and run `shot.mjs --thumbs` again for any pass whose thumbnails came from it,
+  since a kit or shot change shows there. Old ideas keep any local fixes they carry.
 - **`playground/` exists with something else in it** (an older, hand-built playground): do not
   delete or restructure it. Tell the user what is there and ask whether to set the shell up
   beside it or migrate the old ideas in.
@@ -172,7 +174,7 @@ and labels, numbered notes that carry the bet, `url` set to the path from `playg
 - No real user data, names or private content. Invent it, realistically (`reference/craft.md`).
 
 Write each idea's entry in `brainstorm.json` (`name`, `bet`, `dir`, `source`, `url`, `parents`,
-`status: "open"`) as it is built.
+`status: "open"`, and `states` when a state behind a click matters to the bet) as it is built.
 
 ## Step 4: Check
 
@@ -181,7 +183,7 @@ during fast iteration. Skipping it is how weak ideas reach the user looking fini
 `reference/evaluator.md`:
 
 1. **Shoot:** `node playground/shell/shot.mjs <slug> --pass <n>` writes `shots/desktop.png` and
-   `shots/phone.png` in each idea's folder. Start the dev server first for ideas served by it.
+   `shots/phone.png` in each idea's folder, plus a phone shot for each of the idea's `states`. Start the dev server first for ideas served by it.
    If it reports no browser, take the same screenshots with the session's browser tool, or say
    in the report that there were none.
 2. **Look at your own screenshots first** and fix clipping, overflow, sideways scrolling, broken
@@ -192,13 +194,15 @@ during fast iteration. Skipping it is how weak ideas reach the user looking fini
    capped at 7, each `eval.note` and the report saying it was self-checked.
 4. **Revise** each idea that did not pass, following its `revise` note. A revision sharpens the
    idea's own bet; if the only way to pass is to become another idea in the pass, replace it
-   with a new bet. If two ideas are too similar, replace the weaker one. A replacement keeps its
+   with a new bet. If two ideas are too similar, replace the weaker one: the one that borrowed
+   the other's centrepiece, or else the lower `score`, then the lower rank. A replacement keeps its
    number, and a `refined` log entry says what was replaced and why. Shoot and check again: the
    next check scores only what changed, and redoes the ranking and similarity for all.
 5. Stop when every idea passes or after **three checks**. A full idea passes when Craft and
    Works are 7 or more and every other score is 6 or more; a wire idea when Structure and Flow
    are 7 or more and every other score is 6 or more.
-6. Store `score`, `note`, `scores` and `rank` in each idea's `eval`.
+6. Store `score`, `note`, `scores`, `pass` and `rank` in each idea's `eval`. `pass` keeps an idea
+   that passed with a 6 from reading like a fail, since `score` is its lowest criterion.
 
 Checks are not passes. Do not create a new pass for a revision the checker asked for.
 

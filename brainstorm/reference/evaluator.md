@@ -8,7 +8,8 @@ fast iteration. It is what stops a weak idea from reaching the user looking fini
 1. **Shoot.** Run `node playground/shell/shot.mjs <slug> --pass <n>`. It writes
    `shots/desktop.png` (1440 × 900) and `shots/phone.png` (390 × 844) into each idea's folder,
    and warns about page errors and sideways scrolling on a phone. Each is the first screen only,
-   what a person sees on opening the idea: anything the bet needs must be visible there.
+   what a person sees on opening the idea: anything the bet needs must be visible there. An idea
+   with `states` also gets `shots/<name>-phone.png` for each one (`reference/metadata.md`).
    - Ideas served by the project's dev server need it running first.
    - If it says no browser is available, take the same two screenshots with whatever browser
      tool the session has and save them to the same paths. If there is none, the check runs
@@ -62,9 +63,13 @@ Ideas to review, one block each:
 - <id> <name>. Bet: <the bet>
   Source: <path>   URL: <url or "none">
   Screenshots: <abs path>/shots/desktop.png, <abs path>/shots/phone.png   (or "not taken")
+  States: <abs path>/shots/<name>-phone.png, one per state   (only when the idea has states)
+  How to reach things: <where the key controls are, which query opens which state>   (optional;
+    facts only, never the builder's reasoning or preference)
 
-Open both screenshots of every idea and look at them. Judge craft, layout and phone width from
-the pictures, not from reading CSS. Read the source to check how the key interaction works.
+Open both screenshots of every idea, and every state screenshot, and look at them. Judge craft,
+layout and phone width from the pictures, not from reading CSS. Read the source to check how the
+key interaction works.
 
 <RUBRIC: paste the full or the wire rubric from below>
 
@@ -89,7 +94,7 @@ Return only this JSON:
       "seen": "one line on what the screenshots show, specific enough to prove you looked",
       "feeling": "for each feeling word, quoted: what delivers it, or that nothing does",
       "note": "one sentence a person can read in the playground",
-      "revise": "what to cut, sharpen or add, specifically; empty when it passes" }
+      "revise": "what to cut, sharpen or add; empty when it passes; replace if too similar" }
   ],
   "too_similar": [["p1-002", "p1-004"]],
   "ranking": ["p1-003", "p1-001", "p1-002"],
@@ -97,7 +102,14 @@ Return only this JSON:
 }
 "scores" has the five rubric scores by name. "score" is the lowest of the five.
 "ranking" lists every idea, best first, whether it passed or not.
+In a too_similar pair, the weaker one is the one that borrowed the other's centrepiece; if
+neither did, the lower "score", then the lower place in "ranking". Its "revise" is only the word
+"replace", with no revision: it will be rebuilt as a different bet.
 ```
+
+"How to reach things" is for facts only: where a control sits, which query opens which state.
+Never put the builder's reasoning, intent or preference in it, nor which idea you like. The
+checker judges cold.
 
 ## Full rubric (`fidelity: "full"`)
 
@@ -136,7 +148,9 @@ A standing decision still applies to structure: an idea that breaks one fails. N
 - Revise each idea that did not pass, following its `revise` note. A revision sharpens the idea's
   own bet. If the only way to pass is to become another idea in the pass, replace it with a new
   bet instead. Shoot again before the next check.
-- If two ideas are flagged as too similar, replace the weaker one with a different bet. It keeps
+- If two ideas are flagged as too similar, replace the weaker one with a different bet: the one
+  whose `revise` says "replace" (the one that borrowed the other's centrepiece, or else the lower
+  `score`, then the lower rank). It keeps
   its number; add a `refined` log entry saying what was replaced and why
   (`reference/metadata.md`, "A replaced idea").
 - **The next check scores only what changed.** Give the checker every idea's screenshots, but
@@ -146,6 +160,6 @@ A standing decision still applies to structure: an idea that breaks one fails. N
 - Stop when every idea passes or after **three checks**. Report any idea that still fails, with
   its lowest score.
 - Store the final check in each idea's `eval`: `score` and `note`, plus `scores` (the five
-  numbers by criterion) and `rank` (its place in `ranking`, 1 being the best). The shell shows
-  rank and scores in the idea panel. Use the ranking in your `recommend` entry, and say where you
+  numbers by criterion), `pass` (the checker's true or false) and `rank` (its place in
+  `ranking`, 1 being the best). The shell shows pass, rank and scores in the idea panel. Use the ranking in your `recommend` entry, and say where you
   disagree with it.

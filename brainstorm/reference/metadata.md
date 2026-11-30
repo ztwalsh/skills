@@ -22,7 +22,8 @@ playground/
     pass-1/
       idea-001-<kebab-name>/
         thumb.png       square thumbnail, 1440 × 1440: an illustration, or from shot.mjs --thumbs
-        shots/          desktop.png and phone.png, working screenshots for the check (not shown by the shell)
+        shots/          desktop.png and phone.png, plus <state>-phone.png for each of the idea's
+                        "states": working screenshots for the check (not shown by the shell)
         ...             the idea itself, when the host stack lets it live here;
                         in a wireframe pass, always plain HTML files here
     pass-2/
@@ -74,11 +75,13 @@ playground/
           "url": "http://localhost:5173/playground/analytics/dense-table",  // omit if no live view; see "Urls" below
           "parents": [],                 // idea IDs this one grew from
           "thumbFrom": "phone",          // optional; overrides the pass's
+          "states": { "day-one": "?state=day-one" },   // optional: extra states shot.mjs shoots; see "States"
           "status": "open",              // open | chosen | dropped | final
           "eval": {                      // optional; written by the check
             "score": 7,
             "note": "Clear, but heavy on a phone.",
             "scores": { "answers": 8, "bet": 7, "fits": 6, "works": 8, "craft": 7 },   // optional: criterion name to number
+            "pass": true,                // optional: whether it met the pass rule
             "rank": 2                    // optional: 1 = best in its pass
           }
         }
@@ -126,12 +129,24 @@ script takes the first rule that applies:
 
 Any other `thumbFrom` is an error in sync.
 
+## States
+
+The screenshots show the first screen as it loads, so a state behind a click (day one, an empty
+list, an error) is invisible to the checker. `states` is an optional object of state name to
+query string, such as `{ "day-one": "?state=day-one", "empty": "?state=empty" }`. The idea must
+read that query on load and open in that state. `shot.mjs` then also writes
+`shots/<name>-phone.png` for each state, at phone width only, and the checker is given those
+paths. Names are kebab-case and each value starts with `?`; sync rejects any other shape. The
+shell does not show states.
+
 ## Eval
 
 `eval` is optional and comes from the check. `score` is a number and `note` one line. `scores`
-(an object of criterion name to number) and `rank` (a whole number, 1 being the best in its
-pass) are optional too; sync rejects any other shape. The shell shows rank and the scores in the
-idea panel only when they are there.
+(an object of criterion name to number), `pass` (true or false: whether the idea met the pass
+rule for its fidelity) and `rank` (a whole number, 1 being the best in its pass) are optional
+too; sync rejects any other shape. The shell shows pass, rank and the scores in the idea panel
+only when they are there. `pass` matters because `score` is the lowest criterion: a full idea
+with a 6 on `bet` passes, and without `pass` it reads like a fail.
 
 `eval` holds the latest check that scored the idea. An idea left unchanged by a revision keeps
 the scores it had; its `rank` comes from the latest ranking. An idea replaced during a check gets

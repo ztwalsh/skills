@@ -356,6 +356,7 @@
     return '<div class="tablewrap"><table class="table"><thead><tr><th class="c-check"><span class="vh">Select</span></th><th class="c-id">ID</th><th>Name</th><th class="c-wide">Bet</th><th class="c-status">Status</th>' + (hasEval ? '<th class="c-num c-eval">Eval</th>' : '') + '<th class="c-view"><span class="vh">View</span></th></tr></thead><tbody>' +
       list.map(function (i) {
         var score = i.eval && i.eval.score != null ? esc(i.eval.score) : '<span class="muted">·</span>'
+        if (i.eval && typeof i.eval.pass === 'boolean') score = '<span title="' + (i.eval.pass ? 'Passed' : 'Did not pass') + '">' + score + '</span>'
         return '<tr class="' + cls(i.id) + act(i.id) + '" data-key="' + esc(i.id) + '" data-id="' + esc(i.id) + '" data-href="' + esc(hI(b, i.id)) + '">' +
           '<td class="c-check">' + check(i.id, 'Select ' + i.id) + '</td>' +
           '<td class="c-id num"><a class="rowlink" href="' + esc(hI(b, i.id)) + '"' + cur(i.id) + '>' + esc(i.id) + '</a></td>' +
@@ -387,7 +388,7 @@
     var facts = ''
     if (arr(idea.parents).length) facts += fact('Grew from', ideaLinks(b, idea.parents))
     if (led.length) facts += fact('Led to', ideaLinks(b, led))
-    if (ev && (ev.score != null || ev.note || ev.rank != null || hasScores(ev))) facts += fact('Eval', evalHtml(ev, p))
+    if (ev && (ev.score != null || ev.note || ev.rank != null || typeof ev.pass === 'boolean' || hasScores(ev))) facts += fact('Eval', evalHtml(ev, p))
     if (facts) body += '<dl class="facts">' + facts + '</dl>'
     if (idea.source) body += '<p class="source panel__source"><code>' + esc(idea.source) + '</code><button type="button" class="iconbtn iconbtn--sm" data-act="copy" data-copy="' + esc(idea.source) + '" aria-label="Copy source path">' + ICON.copy + '</button></p>'
     if (logs.length) body += '<details class="panel__hist"><summary>History <span class="num muted">' + logs.length + '</span></summary>' + entries(b, logs) + '</details>'
@@ -399,10 +400,11 @@
       '<div class="panel__body">' + body + '</div>'
   }
   function hasScores(ev) { return !!ev && !!ev.scores && typeof ev.scores === 'object' && Object.keys(ev.scores).length > 0 }
-  // score, then rank in the pass, then each criterion, then the note: all quiet, all optional
+  // score, then passed or not, then rank in the pass, then each criterion, then the note: all quiet, all optional
   function evalHtml(ev, p) {
     var head = []
     if (ev.score != null) head.push('<span class="num">' + esc(ev.score) + '</span>')
+    if (typeof ev.pass === 'boolean') head.push('<span class="muted">' + (ev.pass ? 'Passed' : 'Did not pass') + '</span>')
     if (ev.rank != null) head.push('<span class="muted num">Rank ' + esc(ev.rank) + ' of ' + arr(p.ideas).length + '</span>')
     var out = head.length ? '<span class="facts__line">' + head.join('<span class="dot" aria-hidden="true"></span>') + '</span>' : ''
     if (hasScores(ev)) {

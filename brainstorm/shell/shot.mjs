@@ -6,6 +6,8 @@
 // Writes, in each idea's folder:
 //   shots/desktop.png   1440 x 900, the first screen only (not the full page)
 //   shots/phone.png     390 x 844 at 2x, the first screen only: what a person sees on opening it
+//   shots/<name>-phone.png   the same phone shot for each of the idea's "states"
+//                       ({ "day-one": "?state=day-one" }), opened with that query added
 //   thumb.png           1440 x 1440, with --thumbs, chosen by the first rule that applies:
 //     1. the page has a .w-frame--phone (a phone wireframe): every phone frame, whole, fitted
 //        into the square on the kit's ground, so the bottom of the phone is never cropped
@@ -219,6 +221,16 @@ async function shootThumb(url, idea, path) {
 }
 const thumbFrom = (idea) => idea.thumbFrom ?? pass.thumbFrom ?? 'top'
 
+// the idea's url with a state's query added; a key already in the url is replaced
+function withQuery(url, query) {
+  const u = new URL(url)
+  for (const [k, v] of new URLSearchParams(query)) u.searchParams.set(k, v)
+  return u.href
+}
+const statesOf = (idea) =>
+  (idea.states && typeof idea.states === 'object' && !Array.isArray(idea.states) ? Object.entries(idea.states) : [])
+    .filter(([k, v]) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(k) && typeof v === 'string' && v.startsWith('?')) // sync.mjs reports the rest
+
 async function shoot(url, view, path) {
   const context = await browser.newContext({
     viewport: view.viewport,
@@ -268,6 +280,14 @@ for (const idea of ideas) {
       made.push(view.out)
       for (const e of errors) pageErrors.add(e)
       if (view.name === 'phone' && overflow) warnings.push(`${idea.id}: scrolls sideways on a phone (${overflow}px too wide)`)
+    }
+    const phone = VIEWS.find((v) => v.name === 'phone')
+    for (const [name, query] of statesOf(idea)) {
+      const out = `shots/${name}-phone.png`
+      const { errors, overflow } = await shoot(withQuery(url, query), phone, join(dir, out))
+      made.push(out)
+      for (const e of errors) pageErrors.add(e)
+      if (overflow) warnings.push(`${idea.id}: ${name} scrolls sideways on a phone (${overflow}px too wide)`)
     }
     if (thumbs) made.push(`${THUMB.out} (${await shootThumb(url, idea, join(dir, THUMB.out))})`)
     for (const e of pageErrors) warnings.push(`${idea.id}: page error: ${e}`)

@@ -4,7 +4,24 @@ A Claude Code skill for exploring a design or product problem as numbered ideas 
 compare and pick from. Each round grows from the ideas you chose, and every pick is written
 down with your reason, so you can see later how the final idea came about.
 
-<!-- screenshots: added after the example run -->
+The screenshots come from an example run on an invented reading-log app. Every book list,
+name and number in them is made up for the example.
+
+![A wireframe pass in grid view](docs/pass-wire.png)
+
+A wire pass: seven grey wireframes of a phone home screen, two of them chosen.
+
+![A full pass with one idea's panel open](docs/pass-full.png)
+
+A full pass, with one idea's panel showing its check: score, passed, rank and each criterion.
+
+![Two ideas side by side in compare](docs/compare.png)
+
+Compare: two ideas live, side by side, at their real desktop layout.
+
+![One idea open in the viewer](docs/idea.png)
+
+The viewer: one idea full screen, with previous and next through the pass.
 
 ## What you get
 
@@ -97,3 +114,4 @@ dependencies to your project, and checks that `playground/` is kept off your pub
 | `shell/` | The playground shell, `sync.mjs` (writes `data.js` and the history) and `shot.mjs` (screenshots) |
 | `wire/` | The wireframe kit |
 | `DESIGN.md` | The shell's design guide, copied into each playground |
+| `docs/` | The screenshots in this README |

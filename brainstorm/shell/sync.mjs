@@ -63,6 +63,7 @@ function check(slug, b) {
       if (idea.thumb && !existsSync(join(playground, slug, idea.thumb))) warn(`${idea.id}: thumb "${idea.thumb}" does not exist`)
       if (!idea.thumb) warn(`${idea.id}: no thumbnail yet: run shot.mjs --thumbs, or make an illustration`)
       if (idea.thumbFrom !== undefined && !THUMB_FROM.includes(idea.thumbFrom)) err(`${idea.id}: "thumbFrom" must be one of ${THUMB_FROM.join(', ')}, or left out`)
+      checkStates(idea, err)
       if (idea.source && !existsSync(join(repo, idea.source))) warn(`${idea.id}: source "${idea.source}" does not exist`)
       // a relative url resolves against playground/index.html, so it starts with the slug
       if (typeof idea.url === 'string' && idea.url && !/^[a-z][a-z0-9+.-]*:/i.test(idea.url) && !idea.url.startsWith('/')) {
@@ -113,7 +114,19 @@ function checkEval(idea, err) {
     if (typeof ev.scores !== 'object' || Array.isArray(ev.scores)) err(`${idea.id}: "eval.scores" must be an object of criterion name to number`)
     else for (const [k, v] of Object.entries(ev.scores)) if (typeof v !== 'number') err(`${idea.id}: "eval.scores.${k}" must be a number`)
   }
+  if (ev.pass != null && typeof ev.pass !== 'boolean') err(`${idea.id}: "eval.pass" must be true or false`)
   if (ev.rank != null && !(Number.isInteger(ev.rank) && ev.rank >= 1)) err(`${idea.id}: "eval.rank" must be a whole number from 1 (best in its pass)`)
+}
+
+// extra states shot.mjs shoots at phone width: { "day-one": "?state=day-one" }
+function checkStates(idea, err) {
+  const st = idea.states
+  if (st == null) return
+  if (typeof st !== 'object' || Array.isArray(st)) return err(`${idea.id}: "states" must be an object of state name to query string`)
+  for (const [k, v] of Object.entries(st)) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(k)) err(`${idea.id}: state "${k}" must be a kebab-case name`)
+    if (typeof v !== 'string' || !/^\?\S+$/.test(v)) err(`${idea.id}: state "${k}" must be a query string starting with "?", such as "?state=${k}"`)
+  }
 }
 
 const day = (d) => {

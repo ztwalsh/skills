@@ -23,6 +23,9 @@ by re-valuing tokens inside that idea only. The project's files stay untouched.
 elements or layout (`body`, `main`, `h1`, every `button`). Those rules leak into the idea and get
 fought one by one. If tokens and rules share one file, scope around them (an idea root that
 resets what it does not want) and say in `LOOK.md` which file is linked and what is reset.
+Write the reset at zero specificity with `:where()`, for example
+`:where(.idea) :where(h1, h2, p, button) { margin: 0; font: inherit; }`, because a reset like
+`.idea h1` outranks the idea's own `.title` and silently undoes it.
 
 **Every idea starts from the same floor:** `*, *::before, *::after { box-sizing: border-box; }`,
 `body { margin: 0; }`, images `max-width: 100%`, and `font: inherit` on form controls. Without
@@ -38,6 +41,10 @@ resets what it does not want) and say in `LOOK.md` which file is linked and what
   about utility or speed, or the project uses one. Otherwise choose one web font that carries the
   feeling, loaded with a system fallback named after it, so the idea still reads from the file
   system and offline.
+- **Screenshots show the fonts the shooting machine has,** not what the user will see. A system
+  serif stack can render as Liberation Serif on a server, and the checker then judges the wrong
+  type. Note the font the screenshots actually rendered in `LOOK.md` and in the report. When the
+  type carries the idea, this is one more reason to load one web font.
 - **Line height** 1.4 to 1.6 for body text, 1.1 to 1.3 for headings. **Line length** 45 to 75
   characters: `max-width` around 65ch.
 - Numbers that line up use `font-variant-numeric: tabular-nums`. Sentence case for headings,
@@ -87,10 +94,18 @@ empty. A form shows an error. **A bet that depends on accumulated content** (a s
 a diary) shows the first use too: what someone sees on day one, with nothing yet. A hover state
 never carries the bet: the key interaction works on click or tap.
 
+The screenshots show only the first screen as it loads, so the checker cannot see a state
+behind a click. Give each state the bet needs a query string the idea reads on load
+(`?state=day-one`) and list it in the idea's `states` (`reference/metadata.md`). `shot.mjs`
+then shoots each one at phone width and the checker sees it.
+
 ## Phone width
 
 - At 390px wide: **no horizontal scroll** (`shot.mjs` warns), nothing clipped, no text under 12px.
 - **Tap targets at least 44 × 44px** for everything tappable, including text links and steppers.
+  The rule is for things you tap. Rows of printed content that do nothing on tap (a list of
+  books read, a table of dates) can be as tight as reading needs, so the bet still fits on the
+  first screen.
 - Multi-column layouts drop to one column; side navigation collapses.
 
 ## Motion

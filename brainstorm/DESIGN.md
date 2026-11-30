@@ -96,9 +96,10 @@ Dark is the default theme. The toggle swaps ink and paper.
 - **Table:** small muted column heads, hairline rows (47px, the same on every page) and tabular
   numbers. A whole row opens on click. Long text gets one line with an ellipsis, and the full
   text is in the title attribute (passes: "Started from") or the panel (ideas: "Bet"). A
-  wireframe pass carries its Wireframe chip after "Pass 2" in its row. The pass
-  table's Eval column appears only when some idea in the pass has an eval. Idea rows end with
-  a small outlined "View" link. Under 900px the long-text column drops out, and on phones
+  wireframe pass carries its Wireframe chip after "Pass 2" in its row. The pass table's Eval
+  column appears only when some idea in the pass has an eval. It shows the score alone, with
+  "Passed" or "Did not pass" in its title attribute when the check recorded it. Idea rows end
+  with a small outlined "View" link. Under 900px the long-text column drops out, and on phones
   dates, Eval and View drop out too.
 - **Quote:** the user's words, verbatim, with a 1px ink rule on the left and typographic quote
   marks. Quotes appear only inside history.
@@ -111,10 +112,11 @@ Dark is the default theme. The toggle swaps ink and paper.
 - **Panel:** fixed on the right, with a hairline edge. The head holds the idea ID with
   previous, next and close buttons. The body has a large square illustration, the name with its
   status chip, the full bet and an "Open idea" pill (opens the viewer). Then come only the facts
-  that exist: Grew from, Led to and Eval, each left out when empty. Eval reads the score, then
-  "Rank 1 of 5" when the check ranked the pass, then each criterion and its score in small muted
-  type, then the note. Each part shows only when it exists. Next is one quiet line with
-  the source path and a copy button. Last is a closed "History" disclosure, present only when
+  that exist: Grew from, Led to and Eval, each left out when empty. Eval reads the score, then a
+  muted "Passed" or "Did not pass" when the check recorded it (the score is the lowest criterion,
+  so a 6 alone can read like a fail), then "Rank 1 of 5" when the check ranked the pass, then
+  each criterion and its score in small muted type, then the note. Each part shows only when it
+  exists. Next is one quiet line with the source path and a copy button. Last is a closed "History" disclosure, present only when
   the idea has entries. Below 900px the panel becomes a bottom sheet over a scrim. Esc closes it
   and the left and right arrow keys step through ideas.
 - **Viewer** (`#/<slug>/pass-<n>/<id>/view`): the idea's `url` in a full-screen frame under one
