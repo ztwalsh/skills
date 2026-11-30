@@ -1,6 +1,8 @@
 # Illustrations
 
-Every idea gets one square illustration, made with the **Stageshow** skill. It is the idea's
+Every idea in a full-fidelity pass gets one square illustration, made with the **Stageshow**
+skill. Wire passes do not: their thumbnails are direct screenshots from
+`shot.mjs --thumbs` (see `reference/wireframes.md`), because a wireframe is already simple. It is the idea's
 thumbnail everywhere in the playground. It is an illustration of the idea, not a screenshot of
 it: direct screenshots come out at the wrong scale and shape, and a thumbnail has one job, which
 is to let someone tell this idea from the one beside it at a glance.
@@ -12,7 +14,8 @@ is to let someone tell this idea from the one beside it at a glance.
 - **One idea, one focal point.** Show the part of the idea that makes it different from the
   others in the pass, cropped in on it. Five thumbnails of five whole pages look the same.
 - **In the project's own look.** The illustration shows the idea, so it uses the host project's
-  tokens, type and components, mapped as Stageshow's `references/looks.md` describes. It does
+  tokens, type and components (or the brainstorm's `LOOK.md`), mapped as Stageshow's
+  `references/looks.md` describes. It does
   not use the playground shell's look.
 - **On the shell's ground.** The frame's background is the shell's dark ground (`--paper` in
   `playground/shell-tokens.css`), so thumbnails sit in the grid without a box around them. If the
@@ -28,9 +31,9 @@ diagram still with the same frame rules, rather than forcing fake UI.
 
 Invoke the `stageshow` skill and follow its workflow for a still (medium and place, look, start
 from the closest gold example, frame, rehearse). Its skill folder holds the kit, the examples
-and the filming script. It is normally at
-`/path/to/skills-repo/stageshow`; if it is not there, find it with
-the Skill tool's base directory for `stageshow`.
+and the filming script. When both skills were installed from the same repo, it sits beside this
+skill's folder (`../stageshow` from the folder that holds this skill's `SKILL.md`). Otherwise use
+the base directory the Skill tool reports when it loads `stageshow`.
 
 Where to build the stage depends on the host project:
 

@@ -1,7 +1,29 @@
 # Evaluator brief
 
-Spawn one fresh subagent per check (model: Opus) with the prompt below, filled in. It judges the
-ideas cold: do not pass it your reasoning or which idea you prefer.
+The check runs on **every pass**, including a pass of one idea and a quick pass in the middle of
+fast iteration. It is what stops a weak idea from reaching the user looking finished.
+
+## Before the checker: shoot and look
+
+1. **Shoot.** Run `node playground/shell/shot.mjs <slug> --pass <n>`. It writes
+   `shots/desktop.png` (1440 × 900) and `shots/phone.png` (390 × 844) into each idea's folder,
+   and warns about page errors and sideways scrolling on a phone.
+   - Ideas served by the project's dev server need it running first.
+   - If it says no browser is available, take the same two screenshots with whatever browser
+     tool the session has and save them to the same paths. If there is none, the check runs
+     from source and the report says screenshots were not taken.
+2. **Self-review.** Open every screenshot yourself before spawning the checker. Fix what any
+   person would see at a glance: clipped or overlapping text, content running off the edge,
+   sideways scrolling on the phone, a broken layout, a large empty area, a page error, a missing
+   image. Fix every warning `shot.mjs` printed. Shoot again after fixing. The checker's time is
+   for judgement, not for spotting a broken page.
+
+## Spawning the checker
+
+Spawn one fresh subagent per check, on the strongest model available, with the prompt below
+filled in. It judges the ideas cold: do not pass it your reasoning or which idea you prefer.
+Use the full rubric for a `full` pass and the wire rubric for a `wire` pass (see
+`reference/wireframes.md`).
 
 ```
 You are reviewing ideas from a design brainstorm. Judge each one on its own and against the
@@ -10,36 +32,88 @@ others. Be exacting and specific. You are not here to be encouraging.
 Problem: <the user's brief, word for word>
 This pass's feedback: <the feedback that started this pass, word for word, or "first pass">
 Extra criteria from the user: <or "none">
+Fidelity: <full | wire>
 
 Read first:
-- <absolute path to the project's DESIGN.md, if any>
+- <absolute path to the project's DESIGN.md, or to playground/<slug>/LOOK.md when there is none>
+- <absolute path to the skill's reference/craft.md>          (full passes)
+- <absolute path to playground/wire/kit.html>               (wire passes)
 - <absolute path to brain/principles.md and brain/product.md, if they exist>
 - <absolute path to brain/decisions/product-wide.md and brain/decisions/<area>.md, if they exist>
 
-Ideas to review (id, name, the bet, source file, live URL if any):
-<one line per idea>
+Ideas to review, one block each:
+- <id> <name>. Bet: <the bet>
+  Source: <path>   URL: <url or "none">
+  Screenshots: <abs path>/shots/desktop.png, <abs path>/shots/phone.png   (or "not taken")
 
-For each idea, open the source and, when a URL is given, look at it running.
+Open both screenshots of every idea and look at them. Judge craft, layout and phone width from
+the pictures, not from reading CSS. Read the source to check how the key interaction works.
 
-Score each idea 1 to 10 on:
-1. Answers the problem: does it solve what was asked, including this pass's feedback?
-2. A real bet: is it a distinct approach, or a variation of another idea in this pass?
-3. Fits the project: does it follow DESIGN.md, the principles, and every standing decision?
-   An idea that breaks a standing decision fails, whatever else it does well. Name the decision.
-4. Works: does the key interaction actually work on click or tap? Anything broken or clipped?
-5. Craft: hierarchy, spacing, restraint. Would a strong designer ship this as a prototype?
+<RUBRIC: paste the full or the wire rubric from below>
 
-An idea passes when its lowest score is 6 or more.
+Scoring: 7 is not a default. Give each score from the anchors. Most first drafts are 5 or 6 on
+something. A 9 or 10 means you would show it to the user as an example of the bar.
 
 Return only this JSON:
 {
   "ideas": [
-    { "id": "p1-001", "pass": true, "score": 7,
+    { "id": "p1-001",
+      "scores": { "<criterion>": 7, "...": 6 },
+      "score": 6,
+      "pass": false,
+      "seen": "one line on what the screenshots show, specific enough to prove you looked",
       "note": "one sentence a person can read in the playground",
       "revise": "what to change, specifically; empty when it passes" }
   ],
   "too_similar": [["p1-002", "p1-004"]],
+  "ranking": ["p1-003", "p1-001", "p1-002"],
   "overall": "two or three sentences: the strongest idea and why, and what the set is missing"
 }
-"score" is the lowest of the five scores.
+"scores" has the five rubric scores by name. "score" is the lowest of the five.
+"ranking" lists every idea, best first, whether it passed or not.
 ```
+
+## Full rubric (`fidelity: "full"`)
+
+Score each idea 1 to 10 on:
+
+| Criterion | Asks | 4 | 6 | 8 |
+|---|---|---|---|---|
+| `answers` | Does it solve what was asked, including this pass's feedback? | Solves a nearby problem | Solves it, misses part of the feedback | Solves it and the feedback, plainly |
+| `bet` | A distinct approach, or a variation of another idea here? | A restyle of another idea | Different, but the difference is minor | A different model, structure or density |
+| `fits` | Follows DESIGN.md (or LOOK.md), the principles and every standing decision? | Ignores the project's look | Mostly fits, a few invented values | Could ship in the product today |
+| `works` | Does the key interaction work on click or tap? Anything broken? | Key action broken or hover only | Works, with a glitch or a dead end | Works end to end on desktop and phone |
+| `craft` | Meets `reference/craft.md`, judged from the screenshots | Clipped, misaligned or generic-AI | Tidy, but flat hierarchy or loose spacing | Clear focal point, even rhythm, restrained |
+
+An idea that breaks a standing decision fails, whatever else it does well. Name the decision.
+
+**Passes when `craft` and `works` are 7 or more and every other score is 6 or more.**
+
+## Wire rubric (`fidelity: "wire"`)
+
+Craft and fit are not judged on a wireframe. Score each idea 1 to 10 on:
+
+| Criterion | Asks | 4 | 6 | 8 |
+|---|---|---|---|---|
+| `answers` | Does it solve what was asked, including this pass's feedback? | Solves a nearby problem | Solves it, misses part of the feedback | Solves it and the feedback, plainly |
+| `bet` | A distinct approach, or a variation of another idea here? | Same layout, boxes moved | Different, but the difference is minor | A different structure or flow |
+| `structure` | Is the layout and the order of information right for the bet? | Key content buried or missing | Right content, order debatable | The order makes the bet obvious |
+| `flow` | Is the next action obvious, and does the path make sense? | No clear next step | A clear step, a muddled path | One obvious next step, every time |
+| `readable` | Reads as a wireframe: kit classes, real words for headings, numbered notes | Styling crept in, or all bars | Readable, notes thin or missing | Clean kit, notes carry the bet |
+
+A standing decision still applies to structure: an idea that breaks one fails. Name it.
+
+**Passes when `structure` and `flow` are 7 or more and every other score is 6 or more.**
+
+## After the check
+
+- Revise each idea that did not pass, with targeted edits, following its `revise` note. Shoot
+  again before the next check.
+- If two ideas are flagged as too similar, replace the weaker one with a different bet. It keeps
+  its number; add a `refined` log entry saying what was replaced and why.
+- Stop when every idea passes or after **three checks**. Report any idea that still fails, with
+  its lowest score.
+- Store the final check in each idea's `eval`: `score` and `note`, plus `scores` (the five
+  numbers by criterion) and `rank` (its place in `ranking`, 1 being the best). The shell shows
+  rank and scores in the idea panel. Use the ranking in your `recommend` entry, and say where you
+  disagree with it.

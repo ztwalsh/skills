@@ -24,7 +24,8 @@ behind a click.
 5. **Status is a chip, nothing else.** Chosen gets an ink-outlined chip and final a solid chip.
    Dropped ideas and archived brainstorms get a quieter outlined chip. Every row and tile is
    drawn at full strength whatever its status: nothing is faded, so a dropped idea looks like
-   any other except for its label.
+   any other except for its label. The one chip that is not a status is "Wireframe": quieter
+   still, with muted text and a hairline edge, on wireframe passes only.
 6. **Soft, short motion.** Only position and opacity move, over 160 to 280ms. Everything is
    instant under `prefers-reduced-motion`.
 
@@ -59,12 +60,13 @@ Dark is the default theme. The toggle swaps ink and paper.
   the right.
 - **Page head:** a large title and one small muted line, nothing else. The index line reads
   "5 brainstorms". The brainstorm line reads "3 passes" plus a Decided or Archived chip. The
-  pass line reads "4 ideas · 1 chosen · Grew from p2-001", with the IDs as links. There are no
+  pass line reads "4 ideas · 1 chosen · Grew from p2-001", with the IDs as links, plus a
+  Wireframe chip when the pass is wireframes. There are no
   descriptions, briefs, feedback quotes, summaries or outcome blocks above the list. The
   outcome is still findable: the final idea carries its Final chip in its pass.
 - **Toolbar:** one row right under the head. Index: search and the date range pill. Brainstorm: a
   "History" pill. Pass: search and "Chosen only". All three end with the List/Grid switch on the
-  right. The switch is remembered; nothing else is.
+  right. The switch is remembered, as is the viewer's Desktop/Phone width; nothing else is.
 - **Date range:** one pill with a calendar icon. It reads "Any date", or when set "5 Aug – 25 Oct
   2026", with a small × inside to clear. It opens a dialog under the pill: presets (Last 7 days,
   Last 30 days, Last 3 months, This year, Any date) beside one month with previous and next
@@ -80,7 +82,8 @@ Dark is the default theme. The toggle swaps ink and paper.
   It filters on last modified, including both ends, using plain YYYY-MM-DD strings so time
   zones can't shift a day.
 - **Grid:** square cards in a ruled grid. Each card has a thumbnail, then its text. A pass card
-  shows only "Pass 2", its date and "4 ideas, 1 chosen". Idea cells
+  shows only "Pass 2", its date and "4 ideas, 1 chosen", with a Wireframe chip on the right
+  when the pass is wireframes. Idea cells
   show the number in medium weight, the name muted and a status chip. A checkbox sits on the
   thumbnail's corner. It shows on hover or focus, always on touch screens, and on every card
   once anything is selected. When an idea has a live view, a small round expand button sits on
@@ -90,7 +93,8 @@ Dark is the default theme. The toggle swaps ink and paper.
   number is large and the name small, on a 4% tint. There is never a broken image.
 - **Table:** small muted column heads, hairline rows (47px, the same on every page) and tabular
   numbers. A whole row opens on click. Long text gets one line with an ellipsis, and the full
-  text is in the title attribute (passes: "Started from") or the panel (ideas: "Bet"). The pass
+  text is in the title attribute (passes: "Started from") or the panel (ideas: "Bet"). A
+  wireframe pass carries its Wireframe chip after "Pass 2" in its row. The pass
   table's Eval column appears only when some idea in the pass has an eval. Idea rows end with
   a small outlined "View" link. Under 900px the long-text column drops out, and on phones
   dates, Eval and View drop out too.
@@ -105,20 +109,46 @@ Dark is the default theme. The toggle swaps ink and paper.
 - **Panel:** fixed on the right, with a hairline edge. The head holds the idea ID with
   previous, next and close buttons. The body has a large square illustration, the name with its
   status chip, the full bet and an "Open idea" pill (opens the viewer). Then come only the facts
-  that exist: Grew from, Led to and Eval, each left out when empty. Next is one quiet line with
+  that exist: Grew from, Led to and Eval, each left out when empty. Eval reads the score, then
+  "Rank 1 of 5" when the check ranked the pass, then each criterion and its score in small muted
+  type, then the note. Each part shows only when it exists. Next is one quiet line with
   the source path and a copy button. Last is a closed "History" disclosure, present only when
   the idea has entries. Below 900px the panel becomes a bottom sheet over a scrim. Esc closes it
   and the left and right arrow keys step through ideas.
 - **Viewer** (`#/<slug>/pass-<n>/<id>/view`): the idea's `url` in a full-screen frame under one
   slim bar. The bar has breadcrumbs (Home / brainstorm / Pass n / id and name), the status chip,
-  previous, "2 of 5" and next, an open-in-new-tab button and the theme button. The left and
-  right arrow keys step through the pass. Esc returns to the pass with that idea's panel open.
+  previous, "2 of 5" and next, the Desktop/Phone switch, an open-in-new-tab button and the theme
+  button. Desktop fills the frame area. Phone sets a 390px frame centred on the paper with a
+  hairline edge. The switch is remembered, and is hidden under 640px, where the screen is
+  already phone width. The left and right arrow keys step through the pass. Esc returns to the
+  pass with that idea's panel open.
   The frame area is the shell's paper and the frame fades in once it loads, so there is no white
   flash. Under 640px the bar becomes two rows and the crumbs shorten to "Pass n / id". An idea
   with no `url` (or a `url` that is not http(s) or relative) shows a calm line and its source
   path instead of an empty frame.
 - **Selection bar:** a floating pill at the bottom showing "3 selected", Copy and Clear. Copy
-  gives a plain comma-separated list of idea IDs or brainstorm slugs.
+  gives a plain comma-separated list of idea IDs or brainstorm slugs. On a pass page with 2 or 3
+  ideas selected, a solid Compare button comes first and Copy turns outlined, so the bar keeps
+  one solid button. With 1, or 4 and more, Compare is absent.
+- **Compare** (`#/<slug>/compare/<id>,<id>[,<id>]`): two or three ideas side by side, from any
+  passes of one brainstorm, in the order the route lists them (from the selection bar, the
+  pass's own order). It works when loaded directly; a fourth ID and beyond is ignored.
+  One slim bar like the viewer's holds breadcrumbs (Home / brainstorm / Compare), a Live/Picture
+  switch, the Desktop/Phone switch, a close button and the theme button. Close and Esc return
+  to the pass of the first idea. Below the bar sit equal columns split by hairlines. Each
+  column has a small head (the ID in medium weight, the name muted, the status chip and a round
+  button that opens the idea in the viewer) and the bet as one line with an ellipsis, full text
+  in the title attribute. Under the head is the idea itself. Live shows its `url` in a frame,
+  under the viewer's rule for which urls are allowed and with the same fade-in. An idea with no
+  live view shows its thumbnail, or the placeholder tile, with "No live view" under it. Picture
+  shows every idea's thumbnail or placeholder tile. Live is the default when any idea has a
+  `url`; with none, Live is disabled. Live/Picture is not remembered. Desktop lays each frame out
+  at 1280px and scales it down to fit its column, so the designs keep their real desktop layout;
+  a column wider than 1280px is filled. Phone lays each frame out at 390px, centred in its
+  column with a hairline edge, scaled down only when the column is narrower. Both recompute on
+  resize. The width switch is the viewer's, so it is remembered, and it is disabled in Picture.
+  Under 900px the columns become a horizontal row that snaps one column per screen, and each head
+  shows "1 of 3". Under 640px the bar becomes two rows and the width switch shows icons only.
 
 ## Customizing
 
