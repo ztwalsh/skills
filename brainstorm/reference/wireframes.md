@@ -57,16 +57,21 @@ If both flags are given, ask which one.
   wireframe with "Heading" and "Button" cannot be judged. Use `w-line` bars for body copy that
   does not matter to the bet.
 - **Numbered annotations carry the bet.** Put a `w-mark` on each block that makes the idea
-  different (`w-pin` on the block), and explain each number in a `w-notes` list beside the frame
-  (`w-board`). Two to four notes. The notes say why, not what.
+  different, and explain each number in a `w-notes` list beside the frame (`w-board`). Two to
+  four notes. The notes say why, not what. Pin the mark with `w-pin` on a boxed block (a card, a
+  button) and `w-pin--end` on an unboxed one (a heading, a stack of text), so it never covers a
+  letter.
 - **No colour, no project tokens, no images, no icons beyond `w-icon`.** If styling creeps in,
   the user starts judging the paint.
 - **Show the device the bet is about.** `w-frame` for a page, `w-frame--phone` for a phone. A
-  flow can show two or three frames side by side in one idea.
+  flow can show two or three frames side by side in one idea. On the phone screenshot a phone
+  frame becomes the screen itself, full height, so a bet about the bottom of the screen is judged
+  where it sits. Lay the frame out for that: what belongs at the bottom is pushed there
+  (`w-grow` above it), not left to follow the content.
 - **The key interaction may be static.** Show the state that matters (an open menu, a filled
   form, an error) rather than wiring it up. If one click changes the view, a few lines of script
-  are fine.
-- Start the file with a comment: the idea's ID, name and bet, as for any idea.
+  are fine. This is the one exception to "the key interaction works on click or tap".
+- Put a comment first inside `<head>`: the idea's ID, name and bet, as for any idea.
 
 ## How many
 
@@ -85,9 +90,11 @@ Wire passes need no Stageshow. Their thumbnails are direct screenshots:
 node playground/shell/shot.mjs <slug> --pass <n> --thumbs
 ```
 
-This writes `thumb.png` in each idea's folder: a 1440 × 1440 square of the top of the page at
-720 wide, at 2x. It prints the `thumb` value to set on each idea. If the top of the page is not
-where the bet is, move the part that matters up, or accept that the thumbnail shows the frame.
+This writes `thumb.png` (1440 × 1440) in each idea's folder and prints the `thumb` value to set
+on each idea. A phone wireframe's thumbnail is every phone frame, whole, fitted into the square,
+so the bottom of the phone is always in it. A page wireframe's is the top of the page at 720
+wide: put the part that carries the bet in the top 720px. The full rule is in
+`reference/metadata.md`, Thumbnails.
 
 ## Promotion
 
@@ -100,5 +107,7 @@ When the user picks wireframes, record the picks as usual. The next pass:
 - keeps the structure the user chose. A full idea that changes the structure is a new bet: say so
   in its `bet`.
 
-A promoted pass can be smaller than the wire pass: usually one full idea per chosen wireframe,
-plus one or two visual variations of the strongest if the user wants a choice of look.
+A promoted pass can be smaller than the wire pass, and is the one exception to Step 3's three
+to five: one full idea per chosen wireframe, plus at most one more that is a new bet (joining
+two picks, or a visual variation of the strongest when the user wants a choice of look). Say
+which in its `bet`.

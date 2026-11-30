@@ -570,10 +570,15 @@ body {
   font-variant-numeric: tabular-nums;
   vertical-align: middle;
 }
-/* pin a mark to the top-left corner of the block it explains: put .w-pin on a block (a card,
-   a button group, a table), never on a line of text; for inline use, put the mark before the words */
-.w-pin { position: relative; }
+/* pin a mark to the block it explains, with the mark as the block's first child.
+   .w-pin on a boxed block (a card, a button, a table) puts the mark on its top-left corner.
+   .w-pin--end on an unboxed block (a heading, a stack of text, anything that touches the frame's
+   edge) puts the mark inside its top-right corner and keeps the block's content clear of it, so
+   it never covers a letter and is never clipped by the frame. */
+.w-pin, .w-pin--end { position: relative; }
 .w-pin > .w-mark:first-child { position: absolute; top: -10px; left: -10px; z-index: 2; outline: 3px solid var(--w-paper); }
+.w-pin--end { padding-right: 28px; }
+.w-pin--end > .w-mark:first-child { position: absolute; top: 0; right: 0; left: auto; z-index: 2; }
 
 .w-notes {
   display: flex;
@@ -638,8 +643,16 @@ body {
   .w-nav { padding: var(--w-2) var(--w-4); gap: var(--w-3); }
   .w-nav__links { display: none; }
   .w-grid-2, .w-grid-3, .w-grid-4 { grid-template-columns: minmax(0, 1fr); }
-  .w-frame { min-height: 0; }
+  .w-frame:not(.w-frame--phone) { min-height: 0; }
   .w-frame--phone { border-radius: 28px; }
+  /* on a phone, a phone wireframe is the screen itself: no device drawn inside the device, and
+     it fills the screen's height, so what sits at the bottom of the frame sits at the bottom of
+     the screen. The notes follow below the fold. */
+  .w-canvas:has(.w-frame--phone) { padding: 0; }
+  .w-canvas .w-frame--phone { width: 100%; min-height: 100vh; min-height: 100dvh; border: 0; border-radius: 0; }
+  .w-canvas .w-frame--phone::before { display: none; }
+  .w-canvas .w-board:has(> .w-frame--phone) { gap: 0; }
+  .w-canvas .w-board:has(> .w-frame--phone) > .w-notes { padding: var(--w-5) var(--w-4) var(--w-6); border-top: var(--w-line) solid var(--w-rule); }
 }
 /* inside a phone frame, controls get phone-sized tap targets whatever the window */
 .w-frame--phone { --w-control: 44px; }

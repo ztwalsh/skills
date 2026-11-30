@@ -105,6 +105,11 @@
   function findB(slug) { for (var i = 0; i < BRAINSTORMS.length; i++) if (BRAINSTORMS[i].slug === slug) return BRAINSTORMS[i]; return null }
   function findPass(b, n) { var ps = info(b).passes; for (var i = 0; i < ps.length; i++) if (ps[i].n === n) return ps[i]; return null }
   function firstIdea(p) { return p ? arr(p.ideas)[0] || null : null }
+  // the idea whose picture stands for a brainstorm or a pass: the final idea once there is one,
+  // otherwise the first idea of the first pass (or of that pass)
+  function finalIdea(b) { var hit = b.outcome && info(b).ideas[b.outcome.idea]; return hit ? hit.idea : null }
+  function coverIdea(b) { return finalIdea(b) || firstIdea(info(b).passes[0]) }
+  function passCover(b, p) { var f = finalIdea(b); return f && arr(p.ideas).indexOf(f) >= 0 ? f : firstIdea(p) }
   function chosenCount(p) { return arr(p.ideas).filter(function (i) { return i.status === 'chosen' || i.status === 'final' }).length }
 
   /* ---------- links ---------- */
@@ -257,7 +262,7 @@
     if (!list.length) return empty('No brainstorms match.')
     if (state.view === 'grid') {
       return '<ul class="grid" role="list">' + list.map(function (b, k) {
-        var fi = firstIdea(info(b).passes[0])
+        var fi = coverIdea(b)
         return '<li class="card' + cls(b.slug) + '" data-key="' + esc(b.slug) + '" style="--i:' + k + '">' +
           '<a class="card__link" href="' + esc(hB(b.slug)) + '">' + tile(b.slug, fi) +
           '<span class="card__text"><span class="card__title">' + esc(b.title || b.slug) + '</span>' +
@@ -297,7 +302,7 @@
     if (state.view === 'grid') {
       return '<ul class="grid" role="list">' + ps.map(function (p, k) {
         var n = arr(p.ideas).length, c = chosenCount(p)
-        return '<li class="card" style="--i:' + k + '"><a class="card__link" href="' + esc(hP(b.slug, p.n)) + '">' + tile(b.slug, firstIdea(p)) +
+        return '<li class="card" style="--i:' + k + '"><a class="card__link" href="' + esc(hP(b.slug, p.n)) + '">' + tile(b.slug, passCover(b, p)) +
           '<span class="card__text"><span class="card__title"><span>Pass ' + esc(p.n) + '</span><span class="card__date">' + timeTag(p.date) + '</span></span>' +
           '<span class="card__meta"><span>' + plural(n, 'idea', 'ideas') + ', ' + c + ' chosen</span>' + wireChip(p) + '</span></span></a></li>'
       }).join('') + '</ul>'

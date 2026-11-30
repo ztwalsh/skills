@@ -7,7 +7,8 @@ fast iteration. It is what stops a weak idea from reaching the user looking fini
 
 1. **Shoot.** Run `node playground/shell/shot.mjs <slug> --pass <n>`. It writes
    `shots/desktop.png` (1440 × 900) and `shots/phone.png` (390 × 844) into each idea's folder,
-   and warns about page errors and sideways scrolling on a phone.
+   and warns about page errors and sideways scrolling on a phone. Each is the first screen only,
+   what a person sees on opening the idea: anything the bet needs must be visible there.
    - Ideas served by the project's dev server need it running first.
    - If it says no browser is available, take the same two screenshots with whatever browser
      tool the session has and save them to the same paths. If there is none, the check runs
@@ -25,13 +26,26 @@ filled in. It judges the ideas cold: do not pass it your reasoning or which idea
 Use the full rubric for a `full` pass and the wire rubric for a `wire` pass (see
 `reference/wireframes.md`).
 
+**When no subagent can be spawned,** the check still runs, as a separate cold read by you.
+A builder grading its own work is lenient, so:
+
+1. Finish building and shooting first. Then fill in the prompt below and work from it alone:
+   the brief, the files under "Read first", and the screenshots. Do not re-read your notes or
+   the source until every idea has its scores; read the source only to check the interaction.
+2. Write the `seen` line for each idea before its scores.
+3. Cap every score you give at 7. A self-check can pass an idea, never call it excellent.
+4. Start each `eval.note` with "Self-checked." and say in the report that no fresh checker was
+   available, so the scores are the builder's.
+
 ```
 You are reviewing ideas from a design brainstorm. Judge each one on its own and against the
 others. Be exacting and specific. You are not here to be encouraging.
 
-Problem: <the user's brief, word for word>
+Problem: <the problem, from the user's brief, word for word without the flags>
 This pass's feedback: <the feedback that started this pass, word for word, or "first pass">
-Extra criteria from the user: <or "none">
+Feeling words: <every word in the brief and the feedback about how it should feel or what it
+should make people want ("quiet", "makes me want to"), quoted; or "none">
+Extra criteria from the user: <the part of the brief after " -- ", or "none">
 Fidelity: <full | wire>
 
 Read first:
@@ -40,6 +54,9 @@ Read first:
 - <absolute path to playground/wire/kit.html>               (wire passes)
 - <absolute path to brain/principles.md and brain/product.md, if they exist>
 - <absolute path to brain/decisions/product-wide.md and brain/decisions/<area>.md, if they exist>
+
+Score only: <"all", or the IDs revised or replaced since the last check; rank every idea and
+check every pair for "too_similar" either way>
 
 Ideas to review, one block each:
 - <id> <name>. Bet: <the bet>
@@ -54,6 +71,14 @@ the pictures, not from reading CSS. Read the source to check how the key interac
 Scoring: 7 is not a default. Give each score from the anchors. Most first drafts are 5 or 6 on
 something. A 9 or 10 means you would show it to the user as an example of the bar.
 
+The feeling words are half the brief. An idea that does the task but would not make anyone feel
+them has not answered it. Colour alone does not deliver a feeling: name what in the layout,
+type, copy or interaction does.
+
+A revise note says what to cut or sharpen as often as what to add. Filling empty space and
+adding context make ideas look alike; a sharper bet is usually a smaller one. Never ask an idea
+to borrow another idea's bet.
+
 Return only this JSON:
 {
   "ideas": [
@@ -62,8 +87,9 @@ Return only this JSON:
       "score": 6,
       "pass": false,
       "seen": "one line on what the screenshots show, specific enough to prove you looked",
+      "feeling": "for each feeling word, quoted: what delivers it, or that nothing does",
       "note": "one sentence a person can read in the playground",
-      "revise": "what to change, specifically; empty when it passes" }
+      "revise": "what to cut, sharpen or add, specifically; empty when it passes" }
   ],
   "too_similar": [["p1-002", "p1-004"]],
   "ranking": ["p1-003", "p1-001", "p1-002"],
@@ -79,7 +105,7 @@ Score each idea 1 to 10 on:
 
 | Criterion | Asks | 4 | 6 | 8 |
 |---|---|---|---|---|
-| `answers` | Does it solve what was asked, including this pass's feedback? | Solves a nearby problem | Solves it, misses part of the feedback | Solves it and the feedback, plainly |
+| `answers` | Does it solve what was asked, including this pass's feedback and its feeling words? | Solves a nearby problem, or nothing delivers the feeling words | Solves the task; the feeling comes only from colour or copy | Solves it, and the structure or interaction itself delivers each feeling word |
 | `bet` | A distinct approach, or a variation of another idea here? | A restyle of another idea | Different, but the difference is minor | A different model, structure or density |
 | `fits` | Follows DESIGN.md (or LOOK.md), the principles and every standing decision? | Ignores the project's look | Mostly fits, a few invented values | Could ship in the product today |
 | `works` | Does the key interaction work on click or tap? Anything broken? | Key action broken or hover only | Works, with a glitch or a dead end | Works end to end on desktop and phone |
@@ -95,7 +121,7 @@ Craft and fit are not judged on a wireframe. Score each idea 1 to 10 on:
 
 | Criterion | Asks | 4 | 6 | 8 |
 |---|---|---|---|---|
-| `answers` | Does it solve what was asked, including this pass's feedback? | Solves a nearby problem | Solves it, misses part of the feedback | Solves it and the feedback, plainly |
+| `answers` | Does it solve what was asked, including this pass's feedback and its feeling words? | Solves a nearby problem, or nothing in it serves the feeling words | Solves the task; the feeling words are left to the visual pass | Solves it, and the structure or flow itself serves each feeling word |
 | `bet` | A distinct approach, or a variation of another idea here? | Same layout, boxes moved | Different, but the difference is minor | A different structure or flow |
 | `structure` | Is the layout and the order of information right for the bet? | Key content buried or missing | Right content, order debatable | The order makes the bet obvious |
 | `flow` | Is the next action obvious, and does the path make sense? | No clear next step | A clear step, a muddled path | One obvious next step, every time |
@@ -107,10 +133,16 @@ A standing decision still applies to structure: an idea that breaks one fails. N
 
 ## After the check
 
-- Revise each idea that did not pass, with targeted edits, following its `revise` note. Shoot
-  again before the next check.
+- Revise each idea that did not pass, following its `revise` note. A revision sharpens the idea's
+  own bet. If the only way to pass is to become another idea in the pass, replace it with a new
+  bet instead. Shoot again before the next check.
 - If two ideas are flagged as too similar, replace the weaker one with a different bet. It keeps
-  its number; add a `refined` log entry saying what was replaced and why.
+  its number; add a `refined` log entry saying what was replaced and why
+  (`reference/metadata.md`, "A replaced idea").
+- **The next check scores only what changed.** Give the checker every idea's screenshots, but
+  ask it to score only the revised and replaced ideas; unchanged ideas keep their scores. It
+  redoes `ranking` and `too_similar` over the whole pass, because a revision can make two ideas
+  converge. An idea that becomes too similar to another after a revision has not passed.
 - Stop when every idea passes or after **three checks**. Report any idea that still fails, with
   its lowest score.
 - Store the final check in each idea's `eval`: `score` and `note`, plus `scores` (the five

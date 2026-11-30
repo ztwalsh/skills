@@ -21,7 +21,7 @@ playground/
     LOOK.md             the look chosen for full ideas; only when the project has no DESIGN.md
     pass-1/
       idea-001-<kebab-name>/
-        thumb.png       square illustration, 1440 × 1440
+        thumb.png       square thumbnail, 1440 × 1440: an illustration, or from shot.mjs --thumbs
         shots/          desktop.png and phone.png, working screenshots for the check (not shown by the shell)
         ...             the idea itself, when the host stack lets it live here;
                         in a wireframe pass, always plain HTML files here
@@ -45,12 +45,13 @@ playground/
   "slug": "analytics-page",              // folder name, kebab-case
   "title": "Analytics page",
   "description": "Ways to show a month of entries at a glance.",   // one line, for the index
-  "area": "insights",                    // an area from brain/decisions/index.md, or "product-wide"
+  "area": "insights",                    // an area from brain/decisions/index.md, or "product-wide";
+                                         // without brain/, a short kebab-case name of your choosing ("home")
   "status": "open",                      // open | decided | archived
   "created": "2026-11-15",
   "modified": "2026-11-16",              // set by sync.mjs from the latest log entry
   "brief": {
-    "quote": "I want to explore a new analytics page",   // the user's words, verbatim
+    "quote": "I want to explore a new analytics page",   // the user's message as typed, flags included
     "date": "2026-11-15"
   },
   "passes": [
@@ -58,6 +59,7 @@ playground/
       "n": 1,
       "date": "2026-11-15",
       "fidelity": "wire",                // wire | full; leave out for full
+      "thumbFrom": "phone",              // optional: phone | top; where shot.mjs --thumbs takes thumbnails from
       "brief": { "quote": "I want to explore a new analytics page", "by": "user" },
       "from": [],                        // idea IDs this pass grew from; empty for pass 1
       "summary": "Five directions, from a dense table to a single headline number.",   // agent's words
@@ -71,6 +73,7 @@ playground/
           "source": "src/playground/analytics/DenseTable.tsx",  // path from the repo root
           "url": "http://localhost:5173/playground/analytics/dense-table",  // omit if no live view; see "Urls" below
           "parents": [],                 // idea IDs this one grew from
+          "thumbFrom": "phone",          // optional; overrides the pass's
           "status": "open",              // open | chosen | dropped | final
           "eval": {                      // optional; written by the check
             "score": 7,
@@ -106,12 +109,34 @@ pass's fidelity; an idea has no `fidelity` of its own. Any other value is an err
 shell shows a quiet "Wireframe" chip on wireframe passes, and the generated history heads them
 "Pass 2 · wireframes".
 
+## Thumbnails
+
+`thumb` is a square image, relative to the brainstorm's folder. It is a Stageshow illustration
+when one was made (`reference/illustrations.md`), otherwise what `shot.mjs --thumbs` writes. That
+script takes the first rule that applies:
+
+1. The page has a `.w-frame--phone` (a phone wireframe): every phone frame, whole, fitted into
+   the square on the kit's ground. The bottom of the phone, where one-handed bets live, is never
+   cropped.
+2. `thumbFrom` is `"phone"` on the idea, or else on its pass: the phone screenshot, whole, fitted
+   into the square on the shell's paper. Set it on the pass when its ideas are phone-first (they
+   are designed for a phone, or the bet is about a phone), so every thumbnail in it is cut the
+   same way.
+3. Otherwise (`"top"`, or no `thumbFrom`): the top of the page at 720 wide, filling the square.
+
+Any other `thumbFrom` is an error in sync.
+
 ## Eval
 
 `eval` is optional and comes from the check. `score` is a number and `note` one line. `scores`
 (an object of criterion name to number) and `rank` (a whole number, 1 being the best in its
 pass) are optional too; sync rejects any other shape. The shell shows rank and the scores in the
 idea panel only when they are there.
+
+`eval` holds the latest check that scored the idea. An idea left unchanged by a revision keeps
+the scores it had; its `rank` comes from the latest ranking. An idea replaced during a check gets
+the eval of the check that judged the replacement. When the builder ran the check itself because
+no subagent could be spawned, `note` starts with "Self-checked." (`reference/evaluator.md`).
 
 ## Urls
 
@@ -142,9 +167,36 @@ The log is the history. It is append-only: add entries, never edit or delete one
    where the user agreed and where they went another way.
 6. **One entry per event.** Choosing three ideas for one reason is one `chosen` entry listing
    three IDs. Choosing them for different reasons is three entries.
-7. **Keep idea status in step with the log.** A `chosen` entry sets those ideas to `chosen`;
+7. **The quote is the message as typed.** A brief keeps its flags and its ` -- ` criteria
+   (`"--wire a home screen -- one-handed"`); the parsed parts live elsewhere (fidelity on the
+   pass, criteria in the checker's prompt). Never trim a quote to the part that seems to matter.
+8. **Keep idea status in step with the log.** A `chosen` entry sets those ideas to `chosen`;
    `dropped` sets `dropped`; `final` sets one idea to `final`, sets the brainstorm's `status` to
    `decided` and fills `outcome`.
+
+## Messages that do two things
+
+- **A pick that also gives direction** ("take 2 and 5 forward, and make it feel like paper"):
+  one `chosen` entry carries the full quote, and the next pass's `brief` carries the same quote.
+  No `feedback` entry: the quote is stored twice, not three times.
+- **A refinement that also names the winner** ("make it warmer and go with it"): `feedback`,
+  then `refined` (after the work, saying what changed), then `final`. The history then reads in
+  the order things happened: the idea was changed, then chosen.
+- **A winner named by reference** ("the winner", "your favourite", "the top one"): resolve it
+  only when exactly one idea fits every reading (the checker's rank 1, your recommendation, the
+  only idea still open). Put the reading in the `final` entry's `note` and name the idea in the
+  report. When the readings disagree, ask before writing anything.
+- **Going against the recommendation:** when the user picks an idea you did not recommend, say
+  so in the entry's `note` ("Ranked 6 of 7; not recommended."), so the record shows it.
+- **An answer to a question you asked** (yes to an install, no to illustrations): a `note`
+  entry by the user, with their words.
+
+## A replaced idea
+
+When the check replaces an idea with a new bet, the replacement keeps the ID and the entry, and
+gets a new `name`, `bet` and folder (`idea-<number>-<new-name>/`), with `dir`, `source`, `url`
+and `thumb` updated to match. Delete the old folder: the `refined` entry says what was there and
+why it went. A revision that keeps the bet keeps its folder, even when its name changes.
 
 ## Entry types
 
@@ -154,9 +206,9 @@ The log is the history. It is append-only: add entries, never edit or delete one
 | `recommend` | agent | The agent's shortlist after a pass, with why in `note` |
 | `chosen` | user | The user picks ideas to keep or grow |
 | `dropped` | user | The user rules ideas or a whole direction out |
-| `feedback` | user | The feedback that starts the next pass; also stored as that pass's `brief` |
+| `feedback` | user | The feedback that starts the next pass (also stored as that pass's `brief`), or asks for a refinement |
 | `refined` | agent | An idea was edited in place after feedback; `note` says what changed |
-| `final` | user | The user picks the winner |
+| `final` | user | The user picks the winner; for a winner named by reference, `note` says which reading was taken |
 | `note` | either | Anything else worth keeping: a constraint, a rule that came out of the work |
 
 ## `data.js`

@@ -38,9 +38,9 @@ ln -s "$(pwd)/brainstorm" ~/.claude/skills/brainstorm
 Two optional extras:
 
 - **Stageshow** draws the square illustrations used as thumbnails for full-fidelity passes. Link
-  `stageshow` too if you want them. Without it, full ideas get a plain numbered tile. Wire passes
-  never need it.
-- **Playwright** takes the screenshots for the check and the wireframe thumbnails. The skill uses
+  `stageshow` too if you want them. Without it, full ideas get screenshot thumbnails, which tell
+  the ideas apart less well. Wire passes never need it.
+- **Playwright** takes the screenshots for the check and the screenshot thumbnails. The skill uses
   an installed copy if it finds one (your project's, or a global `npm i -g playwright` with
   `npx playwright install chromium`). It never adds it to your project. Without it, Claude takes
   the screenshots with whatever browser tool the session has, or tells you they were skipped.

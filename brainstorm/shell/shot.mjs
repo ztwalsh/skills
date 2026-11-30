@@ -4,9 +4,14 @@
 //   node playground/shell/shot.mjs <slug> [--pass <n>] [--thumbs] [--only <id>]
 //
 // Writes, in each idea's folder:
-//   shots/desktop.png   1440 x 900
-//   shots/phone.png     390 x 844 at 2x
-//   thumb.png           1440 x 1440, with --thumbs (the top of the page at 720 wide, at 2x)
+//   shots/desktop.png   1440 x 900, the first screen only (not the full page)
+//   shots/phone.png     390 x 844 at 2x, the first screen only: what a person sees on opening it
+//   thumb.png           1440 x 1440, with --thumbs, chosen by the first rule that applies:
+//     1. the page has a .w-frame--phone (a phone wireframe): every phone frame, whole, fitted
+//        into the square on the kit's ground, so the bottom of the phone is never cropped
+//     2. the idea, or else its pass, has "thumbFrom": "phone": the phone screenshot, whole,
+//        fitted into the square on the shell's paper (from playground/shell-tokens.css)
+//     3. otherwise: the top of the page at 720 wide, filling the square
 //
 // The pass defaults to the latest. An idea's `url` is opened as is when it is http(s), and
 // resolved against playground/ when it is relative, the same way the shell's viewer resolves it.
@@ -125,6 +130,94 @@ const VIEWS = [
   { name: 'phone', out: 'shots/phone.png', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 ]
 const THUMB = { name: 'thumb', out: 'thumb.png', viewport: { width: 720, height: 720 }, deviceScaleFactor: 2 }
+const KIT_GROUND = '#f7f7f6' // --w-wash in wire.css, the ground wire frames sit on
+
+// the shell's paper, so a thumbnail that does not fill its square sits in the grid without a box
+function shellPaper() {
+  try {
+    const css = readFileSync(join(playground, 'shell-tokens.css'), 'utf8')
+    const get = (name) => (new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(css) || [])[1]?.trim()
+    let v = get('--paper')
+    for (let i = 0; i < 4 && v && /^var\(/.test(v); i++) v = get(/^var\(\s*(--[\w-]+)/.exec(v)[1])
+    if (v && /^(#[0-9a-f]{3,8}|rgba?\([^)]*\)|[a-z]+)$/i.test(v)) return v
+  } catch {}
+  return '#131312'
+}
+
+// places a png (at 2x) whole and centred in the 720 square, on a ground
+async function fitIntoSquare(png, ground, path, { inset, radius }) {
+  const context = await browser.newContext({ viewport: THUMB.viewport, deviceScaleFactor: 2 })
+  try {
+    const page = await context.newPage()
+    const src = `data:image/png;base64,${png.toString('base64')}`
+    await page.setContent(
+      `<body style="margin:0;width:720px;height:720px;display:grid;place-items:center;background:${ground}">` +
+        `<img id="i" src="${src}" style="display:block;border-radius:${radius}px"></body>`,
+    )
+    await page.evaluate(async (box) => {
+      const img = document.getElementById('i')
+      await img.decode()
+      const w = img.naturalWidth / 2, h = img.naturalHeight / 2
+      const k = Math.min(box / w, box / h)
+      img.style.width = `${w * k}px`
+      img.style.height = `${h * k}px`
+    }, 720 - 2 * inset)
+    mkdirSync(dirname(path), { recursive: true })
+    await page.screenshot({ path })
+  } finally {
+    await context.close()
+  }
+}
+
+async function shootThumb(url, idea, path) {
+  // 1. a phone wireframe: the frames, whole
+  const context = await browser.newContext({ viewport: THUMB.viewport, deviceScaleFactor: 2, reducedMotion: 'reduce' })
+  let frames = null
+  try {
+    const page = await context.newPage()
+    await page.goto(url, { waitUntil: 'load', timeout: 20000 })
+    await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+    await page.evaluate(() => document.fonts?.ready).catch(() => {})
+    await page.waitForTimeout(250)
+    const box = await page.evaluate(() => {
+      const els = [...document.querySelectorAll('.w-frame--phone')]
+      if (!els.length) return null
+      const rs = els.map((e) => e.getBoundingClientRect())
+      const x = Math.min(...rs.map((r) => r.left)) + scrollX, y = Math.min(...rs.map((r) => r.top)) + scrollY
+      return { x, y, width: Math.max(...rs.map((r) => r.right)) + scrollX - x, height: Math.max(...rs.map((r) => r.bottom)) + scrollY - y }
+    })
+    if (box) frames = await page.screenshot({ clip: box, fullPage: true })
+    else if (thumbFrom(idea) !== 'phone') {
+      // 3. the top of the page at 720 wide
+      mkdirSync(dirname(path), { recursive: true })
+      await page.screenshot({ path })
+      return 'top'
+    }
+  } finally {
+    await context.close()
+  }
+  if (frames) {
+    await fitIntoSquare(frames, KIT_GROUND, path, { inset: 24, radius: 0 })
+    return 'phone frame'
+  }
+  // 2. the phone screenshot, whole
+  const phone = VIEWS.find((v) => v.name === 'phone')
+  const pc = await browser.newContext({ viewport: phone.viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+  let png
+  try {
+    const page = await pc.newPage()
+    await page.goto(url, { waitUntil: 'load', timeout: 20000 })
+    await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+    await page.evaluate(() => document.fonts?.ready).catch(() => {})
+    await page.waitForTimeout(250)
+    png = await page.screenshot()
+  } finally {
+    await pc.close()
+  }
+  await fitIntoSquare(png, shellPaper(), path, { inset: 24, radius: 20 })
+  return 'phone'
+}
+const thumbFrom = (idea) => idea.thumbFrom ?? pass.thumbFrom ?? 'top'
 
 async function shoot(url, view, path) {
   const context = await browser.newContext({
@@ -167,16 +260,16 @@ for (const idea of ideas) {
   if (!idea.dir) { console.log(`skip     ${id}  no "dir"`); skipped++; continue }
   if (!url) { console.log(`skip     ${id}  no http(s) or relative "url" to open`); skipped++; continue }
   const dir = join(playground, slug, idea.dir)
-  const views = thumbs ? [...VIEWS, THUMB] : VIEWS
   const made = []
   const pageErrors = new Set()
   try {
-    for (const view of views) {
+    for (const view of VIEWS) {
       const { errors, overflow } = await shoot(url, view, join(dir, view.out))
       made.push(view.out)
       for (const e of errors) pageErrors.add(e)
       if (view.name === 'phone' && overflow) warnings.push(`${idea.id}: scrolls sideways on a phone (${overflow}px too wide)`)
     }
+    if (thumbs) made.push(`${THUMB.out} (${await shootThumb(url, idea, join(dir, THUMB.out))})`)
     for (const e of pageErrors) warnings.push(`${idea.id}: page error: ${e}`)
     console.log(`shot     ${id}  ${made.join(', ')}`)
     shot++

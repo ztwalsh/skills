@@ -73,7 +73,7 @@ The metadata format and the rules for the decision log are in `reference/metadat
      `brain/decisions/index.md`). Standing decisions are constraints: an idea that breaks one is
      not a valid idea, unless the user asked to revisit that decision.
    - `DESIGN.md` and the real token source (CSS custom properties, a theme file, a Swift tokens file).
-   - `PRODUCT.md` or `PROMPT.md` when there is no `brain/`.
+   - `PRODUCT.md`, `PROMPT.md` or `README.md` when there is no `brain/`.
 3. **Decide which situation this is:**
 
    | Situation | Do |
@@ -81,7 +81,7 @@ The metadata format and the rules for the decision log are in `reference/metadat
    | A new problem | Step 1, then Step 2 |
    | Feedback or picks on an existing brainstorm | **Recording picks**, then **The next pass** |
    | A small change to one idea ("make 3 lighter") | **Refining one idea** |
-   | The user names the winner | **Finishing** |
+   | The user names the winner, or points at one ("the winner") | **Finishing** |
 
    If it is unclear whether the user wants a new brainstorm or another pass on an open one, ask.
 
@@ -114,7 +114,8 @@ The shell template is in `shell/` beside this file, with `DESIGN.md`. The wirefr
   If the old prototypes carry their own "back to gallery" link, point each one at its pass
   (`index.html#/<slug>/pass-<n>/<id>`, `target="_top"`) so it works inside the shell's viewer.
 - **Keep it off the public site.** Check how the project builds and deploys. If `playground/`
-  would be published, exclude it from the build or say plainly that it will be public.
+  would be published, exclude it from the build or say plainly that it will be public. With no
+  build or deploy config, say that `playground/` is public wherever the folder is served as is.
   `index.html` already asks search engines not to index it.
 
 Do not add dependencies to the host project for the shell. It needs none. `shot.mjs` uses
@@ -125,15 +126,18 @@ when it cannot.
 
 1. Pick a short kebab-case slug (`analytics-page`). If it exists, this is a new pass, not a new
    brainstorm.
-2. Create `playground/<slug>/brainstorm.json` with the title, a one-line description, the area,
-   `status: "open"`, today's date, and the **brief: the user's ask, word for word**.
+2. Create `playground/<slug>/brainstorm.json` with the title, a one-line description, the area
+   (without `brain/`, a short name of your choosing), `status: "open"`, today's date, and the
+   **brief: the user's message as typed, flags and criteria included**.
 3. Add the first log entry: `type: "brief"`, `by: "user"`, the same quote.
 4. **Pick the fidelity** with the rules in `reference/wireframes.md` (a flag wins, then the user's
    words, then the kind of question). Add pass 1 with `n`, `date`, `brief`, `from: []` and
    `"fidelity": "wire"` or `"full"`. Read `reference/wireframes.md` for a wire pass and
    `reference/craft.md` for a full one before building anything.
-5. **Full pass, project without a `DESIGN.md`:** choose one look and write it to
-   `playground/<slug>/LOOK.md` before the first idea, as `reference/craft.md` describes.
+5. **Full pass, project without a `DESIGN.md`:** write `playground/<slug>/LOOK.md` before the
+   first idea, as `reference/craft.md` describes. The project's tokens always win; `LOOK.md`
+   records only what they do not decide. For a non-React host, ask now whether Stageshow may be
+   installed for the thumbnails (`reference/illustrations.md`).
 
 ## Step 3: Generate the ideas
 
@@ -151,7 +155,8 @@ and labels, numbered notes that carry the bet, `url` set to the path from `playg
 **A full idea is built in the project's own stack,** to `reference/craft.md`:
 
 - Use the project's real tokens and components. Never hardcode a value that duplicates a token,
-  and never fork a copy of the token block.
+  and never fork a copy of the token block. Link the token source, not an app stylesheet that
+  also styles elements (`reference/craft.md`).
 - Put the idea's code where the stack can run it. If files can run from anywhere (plain HTML),
   keep it in the idea's folder. If the stack needs a route, a preview or a target (React, Next,
   SwiftUI), put it where that stack expects, under a clearly named playground location, and
@@ -160,7 +165,8 @@ and labels, numbered notes that carry the bet, `url` set to the path from `playg
 - Set `url` when the idea can be opened in a browser through the project's dev server.
 - Focus on the moment being explored, not the whole screen. Keep it short.
 - The key interaction works on click or tap, not hover only.
-- Start the file with a comment: the idea's ID, name, and its bet in one or two sentences.
+- Open the file with a comment (in HTML, first inside `<head>`): the idea's ID, name, and its
+  bet in one or two sentences.
 - Do not give an idea its own back link, header or navigation chrome. The shell's viewer opens
   each idea under a bar with breadcrumbs and previous/next through the pass.
 - No real user data, names or private content. Invent it, realistically (`reference/craft.md`).
@@ -181,10 +187,14 @@ during fast iteration. Skipping it is how weak ideas reach the user looking fini
 2. **Look at your own screenshots first** and fix clipping, overflow, sideways scrolling, broken
    layout, empty areas and every warning `shot.mjs` printed. Shoot again.
 3. **Spawn one fresh subagent on the strongest model available** with the evaluator brief, the
-   rubric for the pass's fidelity, and every idea's screenshot paths. It must open them.
-4. **Revise** each idea that did not pass, following its `revise` note. If two ideas are too
-   similar, replace the weaker one with a different bet; it keeps its number, and a `refined`
-   log entry says what was replaced and why. Shoot and check again.
+   rubric for the pass's fidelity, and every idea's screenshot paths. It must open them. If no
+   subagent can be spawned, run the cold self-check in `reference/evaluator.md` instead: scores
+   capped at 7, each `eval.note` and the report saying it was self-checked.
+4. **Revise** each idea that did not pass, following its `revise` note. A revision sharpens the
+   idea's own bet; if the only way to pass is to become another idea in the pass, replace it
+   with a new bet. If two ideas are too similar, replace the weaker one. A replacement keeps its
+   number, and a `refined` log entry says what was replaced and why. Shoot and check again: the
+   next check scores only what changed, and redoes the ranking and similarity for all.
 5. Stop when every idea passes or after **three checks**. A full idea passes when Craft and
    Works are 7 or more and every other score is 6 or more; a wire idea when Structure and Flow
    are 7 or more and every other score is 6 or more.
@@ -196,6 +206,8 @@ Checks are not passes. Do not create a new pass for a revision the checker asked
 
 - **Full pass:** make one square illustration per idea with the Stageshow skill, following
   `reference/illustrations.md`. Save it as `thumb.png` in the idea's folder and set `thumb`.
+  When Stageshow is missing or declined, use `--thumbs` as below, with `"thumbFrom": "phone"` on
+  the pass when its ideas are phone-first, and say illustrations would be better.
 - **Wire pass:** no Stageshow. Run `node playground/shell/shot.mjs <slug> --pass <n> --thumbs`
   and set each `thumb` it prints.
 
@@ -232,7 +244,8 @@ anything else.** This is the part of the skill that matters most; a brainstorm w
 were never written down cannot be reconstructed later.
 
 1. Add log entries following `reference/metadata.md`: `chosen`, `dropped` or `feedback`, with
-   the user's words **exactly as written** in `quote`.
+   the user's words **exactly as written** in `quote`. A message that picks and gives direction
+   is one `chosen` entry; the next pass's `brief` repeats its quote, with no `feedback` entry.
 2. If they picked without saying why, ask once, in one line: "One line on why those, for the
    record?" Carry on with the work either way. If no reason comes, the entry gets an empty quote
    and `"note": "No reason given."`
@@ -257,14 +270,17 @@ For a small change to an existing idea ("make p2-003 lighter"):
 2. Add a `feedback` log entry with the user's words, then a `refined` entry (`by: "agent"`,
    `note`: what changed).
 3. Shoot it again (`shot.mjs <slug> --pass <n> --only <id>`) and look. Re-make its thumbnail if
-   the change is visible in it. Run sync.
+   the change is visible in it. Run sync. When the same message also picks it as the winner,
+   do this first, then **Finishing**: the log reads `feedback`, `refined`, `final`.
 4. Do not run the check again unless asked.
 
 A change large enough to be a different bet is a new idea in a new pass, not a refinement.
 
 ## Finishing
 
-When the user names the winner:
+When the user names the winner, follow the steps below. If they point at it without an ID
+("the winner"), go ahead only when exactly one idea fits every reading, and name it in the
+report; otherwise ask.
 
 1. Add a `final` log entry with their words. Set that idea's `status` to `final`, the
    brainstorm's `status` to `decided`, and fill `outcome` (`idea`, `date`, and a `summary` of
@@ -290,7 +306,7 @@ To shelve a brainstorm without a winner, set `status: "archived"` and add a `not
       tokens and components (or `LOOK.md`); the shell's tokens appear in no idea
 - [ ] No idea breaks a standing decision in `brain/decisions/`
 - [ ] Every idea has an ID, a name, a one-line bet, and, after pass 1, its parents
-- [ ] The key interaction of every idea works on click or tap
+- [ ] The key interaction of every full idea works on click or tap
 - [ ] The check ran on this pass, against screenshots you also looked at, and each `eval` is stored
 - [ ] No idea scrolls sideways at phone width
 - [ ] Every user quote in the log is word for word; nothing of yours is in a `quote`

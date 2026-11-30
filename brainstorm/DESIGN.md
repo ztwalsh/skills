@@ -83,7 +83,9 @@ Dark is the default theme. The toggle swaps ink and paper.
   zones can't shift a day.
 - **Grid:** square cards in a ruled grid. Each card has a thumbnail, then its text. A pass card
   shows only "Pass 2", its date and "4 ideas, 1 chosen", with a Wireframe chip on the right
-  when the pass is wireframes. Idea cells
+  when the pass is wireframes. A brainstorm card shows the final idea's thumbnail once there is
+  one, otherwise the first idea of pass 1; a pass card shows the final idea when the pass holds
+  it, otherwise its first idea. Idea cells
   show the number in medium weight, the name muted and a status chip. A checkbox sits on the
   thumbnail's corner. It shows on hover or focus, always on touch screens, and on every card
   once anything is selected. When an idea has a live view, a small round expand button sits on

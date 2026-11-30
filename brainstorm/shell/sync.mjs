@@ -20,6 +20,7 @@ const checkOnly = process.argv.includes('--check')
 const STATUS = ['open', 'decided', 'archived']
 const IDEA_STATUS = ['open', 'chosen', 'dropped', 'final']
 const FIDELITY = ['wire', 'full']   // a pass with no "fidelity" is "full"
+const THUMB_FROM = ['phone', 'top']  // where shot.mjs --thumbs takes a thumbnail from; left out means "top"
 const LOG_TYPES = ['brief', 'recommend', 'chosen', 'dropped', 'feedback', 'refined', 'final', 'note']
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const ID = /^p(\d+)-(\d{3})$/
@@ -45,6 +46,7 @@ function check(slug, b) {
     if (p.n !== i + 1) err(`pass ${i + 1} has "n": ${p.n}; passes are numbered in order and never removed`)
     if (!DATE.test(p.date ?? '')) err(`pass ${p.n}: "date" must be YYYY-MM-DD`)
     if (p.fidelity !== undefined && !FIDELITY.includes(p.fidelity)) err(`pass ${p.n}: "fidelity" must be one of ${FIDELITY.join(', ')}, or left out for full`)
+    if (p.thumbFrom !== undefined && !THUMB_FROM.includes(p.thumbFrom)) err(`pass ${p.n}: "thumbFrom" must be one of ${THUMB_FROM.join(', ')}, or left out`)
     if (p.n > 1 && !p.brief?.quote) warn(`pass ${p.n}: no feedback quote recorded for what started it`)
     if (p.n > 1 && !(p.from ?? []).length) warn(`pass ${p.n}: "from" is empty, so its lineage is unknown`)
     const seen = new Set()
@@ -59,7 +61,8 @@ function check(slug, b) {
       if (!idea.bet) warn(`${idea.id}: no one-line "bet"`)
       if (!IDEA_STATUS.includes(idea.status)) err(`${idea.id}: "status" must be one of ${IDEA_STATUS.join(', ')}`)
       if (idea.thumb && !existsSync(join(playground, slug, idea.thumb))) warn(`${idea.id}: thumb "${idea.thumb}" does not exist`)
-      if (!idea.thumb) warn(`${idea.id}: no illustration yet`)
+      if (!idea.thumb) warn(`${idea.id}: no thumbnail yet: run shot.mjs --thumbs, or make an illustration`)
+      if (idea.thumbFrom !== undefined && !THUMB_FROM.includes(idea.thumbFrom)) err(`${idea.id}: "thumbFrom" must be one of ${THUMB_FROM.join(', ')}, or left out`)
       if (idea.source && !existsSync(join(repo, idea.source))) warn(`${idea.id}: source "${idea.source}" does not exist`)
       // a relative url resolves against playground/index.html, so it starts with the slug
       if (typeof idea.url === 'string' && idea.url && !/^[a-z][a-z0-9+.-]*:/i.test(idea.url) && !idea.url.startsWith('/')) {

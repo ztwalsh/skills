@@ -113,7 +113,7 @@
             <div class="w-main w-gap-3"><span class="w-h3">Phone, 390 wide</span><div class="w-img w-img--wide"></div><div class="w-lines"><span class="w-line"></span><span class="w-line w-line--50"></span></div><button class="w-btn w-btn--primary w-btn--block">Continue</button></div>
           </div>
         </div>
-        <p class="w-text w-muted"><code>w-canvas</code> on the body gives frames a quiet ground. <code>w-board</code> puts a frame beside its notes.</p>
+        <p class="w-text w-muted"><code>w-canvas</code> on the body gives frames a quiet ground. <code>w-board</code> puts a frame beside its notes. On a screen under 640 wide, a phone frame on a <code>w-canvas</code> becomes the screen itself, full height with no outline, and its notes follow below.</p>
       </div>
     </div>
   </section>
@@ -309,9 +309,13 @@
     <h2 class="w-h2">Annotations</h2>
     <div class="kit-pair">
       <div class="kit-block">
-        <div class="kit-classes"><code>w-mark</code><code>w-pin</code><span class="w-label">on a block, with the mark as its first child</span></div>
+        <div class="kit-classes"><code>w-mark</code><code>w-pin</code><span class="w-label">on a boxed block, with the mark as its first child</span></div>
         <div class="kit-demo">
           <div class="w-card w-pin"><span class="w-mark">1</span><span class="w-h3">Upcoming payment</span><span class="w-big">$1,240</span><span class="w-label">Due 14 Nov</span></div>
+        </div>
+        <div class="kit-classes"><code>w-pin--end</code><span class="w-label">on an unboxed block: a heading, a stack of text, a block at the frame's edge</span></div>
+        <div class="kit-demo">
+          <div class="w-stack w-gap-1 w-pin--end"><span class="w-mark">2</span><span class="w-h1">11 days</span><span class="w-text w-muted">in a row. Today is still empty.</span></div>
         </div>
       </div>
       <div class="kit-block">
