@@ -66,7 +66,7 @@ Dark is the default theme. The toggle swaps ink and paper.
   outcome is still findable: the final idea carries its Final chip in its pass.
 - **Toolbar:** one row right under the head. Index: search and the date range pill. Brainstorm: a
   "History" pill. Pass: search and "Chosen only". All three end with the List/Grid switch on the
-  right. The switch is remembered, as is the viewer's Desktop/Phone width; nothing else is.
+  right. The switch is remembered, as is the viewer's Desktop/Phone choice; nothing else is.
 - **Date range:** one pill with a calendar icon. It reads "Any date", or when set "5 Aug – 25 Oct
   2026", with a small × inside to clear. It opens a dialog under the pill: presets (Last 7 days,
   Last 30 days, Last 3 months, This year, Any date) beside one month with previous and next
@@ -122,14 +122,25 @@ Dark is the default theme. The toggle swaps ink and paper.
 - **Viewer** (`#/<slug>/pass-<n>/<id>/view`): the idea's `url` in a full-screen frame under one
   slim bar. The bar has breadcrumbs (Home / brainstorm / Pass n / id and name), the status chip,
   previous, "2 of 5" and next, the Desktop/Phone switch, an open-in-new-tab button and the theme
-  button. Desktop fills the frame area. Phone sets a 390px frame centred on the paper with a
-  hairline edge. The switch is remembered, and is hidden under 640px, where the screen is
-  already phone width. The left and right arrow keys step through the pass. Esc returns to the
-  pass with that idea's panel open.
+  button. The left and right arrow keys step through the pass. Esc returns to the pass with that
+  idea's panel open.
   The frame area is the shell's paper and the frame fades in once it loads, so there is no white
   flash. Under 640px the bar becomes two rows and the crumbs shorten to "Pass n / id". An idea
   with no `url` (or a `url` that is not http(s) or relative) shows a calm line and its source
   path instead of an empty frame.
+- **Viewer width:** the Desktop/Phone switch is icons only (the names are labels and tooltips),
+  sits before the open-in-new-tab button, is remembered, and is hidden under 640px, where the
+  screen is already phone width. Desktop fills the frame area. Phone starts at 390px, centred,
+  inset 24px from the bar and the bottom, with 12px corners and a grip on each side: drag either
+  and the frame widens or narrows on both sides, staying centred (320px up to the window), with
+  the width shown in a small chip while dragging. Arrow keys on a grip step 10px (Shift 50px);
+  Home or a double-click goes back to 390. Beside the switch, in Phone only, three presets set
+  the width in one press: 320, 390 (the default, so the obvious reset) and 768. A preset, a
+  reset or an arrow key glides the frame there over 380ms; a drag follows the pointer. The
+  preset matching the width is pressed; a dragged width leaves none pressed. The width holds
+  while stepping through ideas and is not remembered. In both widths the idea's own scroll bar
+  is hidden; a thin indicator on the frame's right edge shows only while it scrolls, then fades
+  (ideas on the same origin only).
 - **Selection bar:** a floating pill at the bottom showing "3 selected", Copy and Clear. Copy
   gives a plain comma-separated list of idea IDs or brainstorm slugs. On a pass page with 2 or 3
   ideas selected, a solid Compare button comes first and Copy turns outlined, so the bar keeps

@@ -220,6 +220,7 @@ a.idlink:hover { text-decoration-color: var(--ink); }
 .seg button[aria-pressed='true'] { background: var(--tint-2); color: var(--ink); }
 .seg button:disabled { opacity: 0.4; cursor: default; }
 .seg button:disabled:hover { color: var(--ink-2); }
+.seg--width button { padding: 0 10px; }
 .seg button:focus-visible { outline-offset: -2px; border-radius: var(--r-pill); }
 
 .iconbtn {
@@ -357,9 +358,31 @@ a.idlink:hover { text-decoration-color: var(--ink); }
   opacity: 0; transition: opacity var(--t-in) var(--ease-out);
 }
 .vframe iframe.is-loaded { opacity: 1; }
-/* phone width: a 390px frame centred on the paper, with a hairline edge */
-.vframe.is-phone iframe { left: 50%; right: auto; width: min(390px, 100%); margin-left: max(-195px, -50%); box-shadow: 0 0 0 1px var(--rule); }
+/* phone width: a frame centred on the paper, with a hairline edge. 390px to start; the grips widen it on both sides */
+/* the frame's scroll indicator: a thin bar that shows only while the idea scrolls */
+.vthumb { position: absolute; top: 0; left: 0; z-index: 2; width: 4px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--black) 45%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cream) 30%, transparent); opacity: 0; pointer-events: none; transition: opacity var(--t-out) var(--ease-in); }
+.vthumb.is-on { opacity: 1; transition-duration: var(--t-fast); }
+/* registered so a preset or a reset glides there; a drag follows the hand */
+@property --pw { syntax: '<length>'; inherits: true; initial-value: 390px; }
+.vframe { --pw: 390px; transition: --pw 380ms var(--ease-out); }
+.vframe.is-sizing { transition: none; }
+.vframe.is-phone iframe { top: var(--s-5); height: calc(100% - 2 * var(--s-5)); left: 50%; right: auto; width: min(var(--pw), 100%); margin-left: calc(min(var(--pw), 100%) / -2); border-radius: var(--r-md); box-shadow: 0 0 0 1px var(--rule); }
+.vgrip { display: none; position: absolute; top: 0; bottom: 0; width: 20px; z-index: 2; cursor: ew-resize; touch-action: none; }
+.vframe.is-phone .vgrip { display: block; }
+.vgrip--left { left: calc(50% - var(--pw) / 2 - 20px); }
+.vgrip--right { left: calc(50% + var(--pw) / 2); }
+.vgrip::after { content: ''; position: absolute; top: 50%; left: 50%; width: 4px; height: 40px; margin: -20px 0 0 -2px; border-radius: var(--r-pill); background: var(--rule-strong); transition: background var(--t-fast) var(--ease-out), height var(--t-fast) var(--ease-out), margin var(--t-fast) var(--ease-out); }
+.vgrip:hover::after, .vgrip:focus-visible::after, .is-sizing .vgrip::after { background: var(--ink-2); height: 56px; margin-top: -28px; }
+.vgrip:focus-visible { outline: none; }
+.vframe.is-sizing iframe { pointer-events: none; }
+.vframe.is-sizing { cursor: ew-resize; user-select: none; }
+.vsize { position: absolute; top: var(--s-3); left: 50%; transform: translateX(-50%); z-index: 2; padding: 2px var(--s-2); border-radius: var(--r-chip); background: var(--ink); color: var(--paper); font-size: var(--fs-label); font-weight: var(--w-medium); opacity: 0; pointer-events: none; transition: opacity var(--t-fast) var(--ease-out); }
+.vframe.is-sizing .vsize, .vframe.is-phone:has(.vgrip:focus-visible) .vsize { opacity: 1; }
 .vbar__tools .seg--width { margin: 0 var(--s-1); }
+/* the phone width presets: only while the frame is a phone */
+.vbar__tools .seg--size { margin-right: var(--s-1); }
+.seg--size button { padding: 0 var(--s-2); font-variant-numeric: tabular-nums; }
+.viewer:not(:has(.vframe.is-phone)) .seg--size { display: none; }
 
 /* compare: equal columns split by hairlines, each with a small head and the idea under it */
 .cmp { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
@@ -576,7 +599,7 @@ a.idlink:hover { text-decoration-color: var(--ink); }
   .vbar__crumbs li:nth-child(3)::before { display: none; }
   .vbar__tools { width: 100%; }
   .vbar__step { margin-right: auto; }
-  .seg--width .seg__text { display: none; }
+  .vgrip, .vsize, .seg--size { display: none !important; }
   .seg--width button { padding: 0 10px; }
   .viewer:not(.compare) .seg--width { display: none; }
   .compare .vbar__tools .seg:first-child { margin-right: auto; }

@@ -134,7 +134,8 @@
 
   var state = {
     view: store.get('view', 'grid') === 'list' ? 'list' : 'grid',
-    width: store.get('width', 'desktop') === 'phone' ? 'phone' : 'desktop',   // the viewer's and compare's frame width
+    width: store.get('width', 'desktop') === 'phone' ? 'phone' : 'desktop',
+    phoneW: 390,   // the viewer's phone frame, widened with its grips   // the viewer's and compare's frame width
     cmp: { key: null, mode: 'live' },   // compare: Live or Picture, per compare page, not saved
     pageKey: null,
     route: null,
@@ -772,7 +773,7 @@
       (next ? '<a class="iconbtn" data-dir="next" href="' + esc(hV(b, next)) + '" aria-label="Next idea, ' + esc(next) + '">' + ICON.next + '</a>'
             : '<span class="iconbtn is-off" aria-hidden="true">' + ICON.next + '</span>') + '</div>'
     var tools = '<div class="vbar__tools">' + (mark(idea.status) || '') + stepper +
-      (url ? widthToggle(false) : '') +
+      (url ? widthToggle(false) + sizePresets() : '') +
       (url ? '<a class="iconbtn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open in new tab">' + ICON.out + '</a>' : '') +
       themeBtn() + '</div>'
     var frame = url
@@ -780,20 +781,83 @@
       : '<div class="vempty"><p class="vempty__title">No live view for this idea</p>' +
         (idea.source ? '<p class="vempty__src"><span class="label">Source</span><span class="source"><code>' + esc(idea.source) + '</code><button type="button" class="iconbtn iconbtn--sm" data-act="copy" data-copy="' + esc(idea.source) + '" aria-label="Copy source path">' + ICON.copy + '</button></span></p>' : '') +
         '<p><a class="idlink" href="' + esc(hI(b, idea.id)) + '">Back to pass ' + esc(p.n) + '</a></p></div>'
-    $main.innerHTML = '<div class="viewer"><header class="vbar">' + crumbs + tools + '</header><div class="vframe' + (url && state.width === 'phone' ? ' is-phone' : '') + '">' + frame + '</div></div>'
+    $main.innerHTML = '<div class="viewer"><header class="vbar">' + crumbs + tools + '</header><div class="vframe' + (url && state.width === 'phone' ? ' is-phone' : '') + '" style="--pw:' + state.phoneW + 'px">' + frame +
+      (url ? grip('left') + grip('right') + '<span class="vthumb" aria-hidden="true"></span><span class="vsize num" aria-hidden="true">' + state.phoneW + ' px</span>' : '') + '</div></div>'
     $app.classList.add('is-viewer')
     var ifr = $main.querySelector('iframe')
-    if (ifr) ifr.addEventListener('load', function () { ifr.classList.add('is-loaded') })
+    if (ifr) ifr.addEventListener('load', function () { ifr.classList.add('is-loaded'); overlayScroll(ifr) })
     // keep the keyboard where it was, so stepping can carry on
     var again = refocus && $main.querySelector('[data-dir="' + refocus + '"]')
     if (again) again.focus()
     else if (!samePage) $main.focus({ preventScroll: true })
   }
+  /* Phone width: a grip on each side. Dragging one widens or narrows the frame on both sides, so it stays centred.
+     Arrow keys step 10px (Shift: 50px); a double-click or Home goes back to 390. Kept while stepping through ideas, not remembered. */
+  var PHONE_MIN = 320
+  var PRESETS = [[320, 'Small phone'], [390, 'Phone, the default'], [768, 'Tablet']]
+  /* Shown in Phone only: one press sets the width, and 390 is the way back */
+  function sizePresets() {
+    return '<div class="seg seg--size" role="group" aria-label="Phone frame width">' + PRESETS.map(function (p) {
+      return '<button type="button" class="num" data-act="phonew" data-w="' + p[0] + '" title="' + p[1] + '" aria-label="' + p[0] + ' pixels, ' + p[1] + '" aria-pressed="' + (state.phoneW === p[0]) + '">' + p[0] + '</button>'
+    }).join('') + '</div>'
+  }
+  function grip(side) {
+    return '<div class="vgrip vgrip--' + side + '" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Phone frame width"' +
+      ' aria-valuemin="' + PHONE_MIN + '" aria-valuenow="' + state.phoneW + '" data-side="' + side + '"></div>'
+  }
+  function phoneMax(vf) { return Math.max(PHONE_MIN, vf.clientWidth - 48) }
+  function setPhoneW(vf, w) {
+    state.phoneW = Math.round(Math.min(phoneMax(vf), Math.max(PHONE_MIN, w)))
+    vf.style.setProperty('--pw', state.phoneW + 'px')
+    var g = vf.querySelectorAll('.vgrip'); for (var i = 0; i < g.length; i++) { g[i].setAttribute('aria-valuenow', state.phoneW); g[i].setAttribute('aria-valuemax', phoneMax(vf)) }
+    var n = vf.querySelector('.vsize'); if (n) n.textContent = state.phoneW + ' px'
+    var b = document.querySelectorAll('[data-act="phonew"]'); for (var j = 0; j < b.length; j++) b[j].setAttribute('aria-pressed', String(+b[j].getAttribute('data-w') === state.phoneW))
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var g = e.target.closest && e.target.closest('.vgrip'); if (!g || e.button !== 0) return
+    var vf = g.parentNode, x0 = e.clientX, w0 = state.phoneW, dir = g.getAttribute('data-side') === 'left' ? -1 : 1
+    e.preventDefault(); g.setPointerCapture(e.pointerId); vf.classList.add('is-sizing')
+    function move(ev) { setPhoneW(vf, w0 + dir * 2 * (ev.clientX - x0)) }
+    function up() { vf.classList.remove('is-sizing'); g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up) }
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up)
+  })
+  document.addEventListener('dblclick', function (e) { var g = e.target.closest && e.target.closest('.vgrip'); if (g) setPhoneW(g.parentNode, PHONE_W) })
+  document.addEventListener('keydown', function (e) {
+    var g = e.target.closest && e.target.closest('.vgrip'); if (!g) return
+    var vf = g.parentNode, step = e.shiftKey ? 50 : 10, out = g.getAttribute('data-side') === 'left' ? -1 : 1
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { setPhoneW(vf, state.phoneW + (e.key === 'ArrowRight' ? out : -out) * step); e.preventDefault(); e.stopPropagation() }
+    else if (e.key === 'Home') { setPhoneW(vf, PHONE_W); e.preventDefault(); e.stopPropagation() }
+    else if (e.key === 'End') { setPhoneW(vf, phoneMax(vf)); e.preventDefault(); e.stopPropagation() }
+  }, true)
+
+  /* The frame hides the idea's scroll bar and shows a thin indicator only while it scrolls, like a phone.
+     Only for ideas on the same origin; anything else keeps its own bar. */
+  function overlayScroll(ifr) {
+    var win, doc
+    try { win = ifr.contentWindow; doc = ifr.contentDocument; if (!doc || !doc.documentElement) return } catch (e) { return }
+    var st = doc.createElement('style')
+    st.textContent = 'html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}'
+    doc.head ? doc.head.appendChild(st) : doc.documentElement.appendChild(st)
+    var vf = ifr.parentNode, th = vf.querySelector('.vthumb'), timer = 0
+    if (!th) return
+    function show() {
+      var se = doc.scrollingElement || doc.documentElement, ch = win.innerHeight, sh = se.scrollHeight
+      if (sh <= ch + 1) return
+      var r = ifr.getBoundingClientRect(), v = vf.getBoundingClientRect()
+      var h = Math.max(32, r.height * ch / sh), top = (r.height - h) * se.scrollTop / (sh - ch)
+      th.style.height = h + 'px'
+      th.style.transform = 'translate(' + (r.right - v.left - 7) + 'px,' + (r.top - v.top + top) + 'px)'
+      th.classList.add('is-on')
+      clearTimeout(timer); timer = setTimeout(function () { th.classList.remove('is-on') }, 700)
+    }
+    win.addEventListener('scroll', show, { passive: true })
+  }
+
   /* Desktop or Phone: one switch for the viewer and compare, remembered */
   function widthToggle(off) {
     function btn(w, label) {
-      return '<button type="button" data-act="width" data-width="' + w + '" aria-label="' + label + '" aria-pressed="' + (state.width === w) + '"' + (off ? ' disabled' : '') + '>' +
-        ICON[w] + '<span class="seg__text" aria-hidden="true">' + label + '</span></button>'
+      return '<button type="button" data-act="width" data-width="' + w + '" aria-label="' + label + '" title="' + label + '" aria-pressed="' + (state.width === w) + '"' + (off ? ' disabled' : '') + '>' +
+        ICON[w] + '</button>'
     }
     return '<div class="seg seg--width" role="group" aria-label="Frame width">' + btn('desktop', 'Desktop') + btn('phone', 'Phone') + '</div>'
   }
@@ -979,6 +1043,8 @@
         var segs = document.querySelectorAll('[data-act="view"]')
         for (var i = 0; i < segs.length; i++) segs[i].setAttribute('aria-pressed', String(segs[i].getAttribute('data-view') === state.view))
         fill(); markActive()
+      } else if (a === 'phonew') {
+        var pv = $main.querySelector('.vframe'); if (pv) setPhoneW(pv, +t.getAttribute('data-w'))
       } else if (a === 'width') {
         setWidth(t.getAttribute('data-width'))
       } else if (a === 'cmpmode') {
