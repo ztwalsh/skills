@@ -1,6 +1,7 @@
 /* Playground shell. Reads window.PLAYGROUND (from data.js) and never writes anything.
    Plain script, no modules, so it runs from file:// as well as any static server.
-   Routes:  #/  ·  #/<slug>  ·  #/<slug>/pass-<n>  ·  #/<slug>/pass-<n>/<idea-id> */
+   Routes:  #/  ·  #/<slug>  ·  #/<slug>/pass-<n>  ·  #/<slug>/pass-<n>/<idea-id>
+            #/<slug>/pass-<n>/<idea-id>/view  ·  #/<slug>/compare/<id>,<id>[,<id>] */
 (function () {
   'use strict'
 
@@ -16,6 +17,14 @@
   var $selcount = document.getElementById('selcount')
   var $selcopy = document.getElementById('selcopy')
   var $selclear = document.getElementById('selclear')
+  // Compare joins the selection bar on a pass page when 2 or 3 ideas are selected
+  var $selcmp = document.getElementById('selcompare')
+  if (!$selcmp && $selcopy) {
+    $selcmp = document.createElement('button')
+    $selcmp.type = 'button'; $selcmp.className = 'pill pill--solid'; $selcmp.id = 'selcompare'; $selcmp.hidden = true
+    $selcmp.textContent = 'Compare'
+    $selcopy.parentNode.insertBefore($selcmp, $selcopy)
+  }
 
   /* ---------- small helpers ---------- */
 
@@ -67,6 +76,8 @@
     copy: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>',
     expand: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     cal: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke-linecap="round"/></svg>',
+    desktop: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.25"/><path d="M5.5 13.75h5" stroke-linecap="round"/></svg>',
+    phone: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4.25" y="1.75" width="7.5" height="12.5" rx="1.75"/><path d="M7.25 11.75h1.5" stroke-linecap="round"/></svg>',
     out: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 11 11 5M6 4.5h5.5V10" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   }
 
@@ -94,6 +105,11 @@
   function findB(slug) { for (var i = 0; i < BRAINSTORMS.length; i++) if (BRAINSTORMS[i].slug === slug) return BRAINSTORMS[i]; return null }
   function findPass(b, n) { var ps = info(b).passes; for (var i = 0; i < ps.length; i++) if (ps[i].n === n) return ps[i]; return null }
   function firstIdea(p) { return p ? arr(p.ideas)[0] || null : null }
+  // the idea whose picture stands for a brainstorm or a pass: the final idea once there is one,
+  // otherwise the first idea of the first pass (or of that pass)
+  function finalIdea(b) { var hit = b.outcome && info(b).ideas[b.outcome.idea]; return hit ? hit.idea : null }
+  function coverIdea(b) { return finalIdea(b) || firstIdea(info(b).passes[0]) }
+  function passCover(b, p) { var f = finalIdea(b); return f && arr(p.ideas).indexOf(f) >= 0 ? f : firstIdea(p) }
   function chosenCount(p) { return arr(p.ideas).filter(function (i) { return i.status === 'chosen' || i.status === 'final' }).length }
 
   /* ---------- links ---------- */
@@ -106,6 +122,7 @@
     return n ? hP(b.slug, n) + '/' + encodeURIComponent(id) : ''
   }
   function hV(b, id) { var h = hI(b, id); return h ? h + '/view' : '' }
+  function hC(slug, ids) { return hB(slug) + '/compare/' + ids.map(encodeURIComponent).join(',') }
   function ideaLinks(b, ids) {
     return arr(ids).map(function (id) {
       var h = hI(b, id)
@@ -117,6 +134,9 @@
 
   var state = {
     view: store.get('view', 'grid') === 'list' ? 'list' : 'grid',
+    width: store.get('width', 'desktop') === 'phone' ? 'phone' : 'desktop',
+    phoneW: 390,   // the viewer's phone frame, widened with its grips   // the viewer's and compare's frame width
+    cmp: { key: null, mode: 'live' },   // compare: Live or Picture, per compare page, not saved
     pageKey: null,
     route: null,
     filters: {},          // per page: { q, from, to, chosen }
@@ -174,6 +194,9 @@
     if (status === 'archived') return '<span class="mark mark--quiet">Archived</span>'
     return ''
   }
+  // a wireframe pass gets a quiet outlined chip; a full pass (or no fidelity) gets nothing
+  function isWire(p) { return !!p && p.fidelity === 'wire' }
+  function wireChip(p) { return isWire(p) ? '<span class="mark mark--wire">Wireframe</span>' : '' }
   function statusText(status) { return mark(status) || '<span class="muted">Open</span>' }
   function quote(text, cls, cite) {
     if (!text) return ''
@@ -240,7 +263,7 @@
     if (!list.length) return empty('No brainstorms match.')
     if (state.view === 'grid') {
       return '<ul class="grid" role="list">' + list.map(function (b, k) {
-        var fi = firstIdea(info(b).passes[0])
+        var fi = coverIdea(b)
         return '<li class="card' + cls(b.slug) + '" data-key="' + esc(b.slug) + '" style="--i:' + k + '">' +
           '<a class="card__link" href="' + esc(hB(b.slug)) + '">' + tile(b.slug, fi) +
           '<span class="card__text"><span class="card__title">' + esc(b.title || b.slug) + '</span>' +
@@ -280,15 +303,15 @@
     if (state.view === 'grid') {
       return '<ul class="grid" role="list">' + ps.map(function (p, k) {
         var n = arr(p.ideas).length, c = chosenCount(p)
-        return '<li class="card" style="--i:' + k + '"><a class="card__link" href="' + esc(hP(b.slug, p.n)) + '">' + tile(b.slug, firstIdea(p)) +
+        return '<li class="card" style="--i:' + k + '"><a class="card__link" href="' + esc(hP(b.slug, p.n)) + '">' + tile(b.slug, passCover(b, p)) +
           '<span class="card__text"><span class="card__title"><span>Pass ' + esc(p.n) + '</span><span class="card__date">' + timeTag(p.date) + '</span></span>' +
-          '<span class="card__meta"><span>' + plural(n, 'idea', 'ideas') + ', ' + c + ' chosen</span></span></span></a></li>'
+          '<span class="card__meta"><span>' + plural(n, 'idea', 'ideas') + ', ' + c + ' chosen</span>' + wireChip(p) + '</span></span></a></li>'
       }).join('') + '</ul>'
     }
-    return '<div class="tablewrap"><table class="table"><thead><tr><th class="c-num">Pass</th><th class="c-date">Date</th><th class="c-wide">Started from</th><th class="c-num">Ideas</th><th class="c-num">Chosen</th></tr></thead><tbody>' +
+    return '<div class="tablewrap"><table class="table"><thead><tr><th class="c-pass">Pass</th><th class="c-date">Date</th><th class="c-wide">Started from</th><th class="c-num">Ideas</th><th class="c-num">Chosen</th></tr></thead><tbody>' +
       ps.map(function (p) {
         var fq = p.brief && p.brief.quote
-        return '<tr data-href="' + esc(hP(b.slug, p.n)) + '"><td class="c-num"><a class="rowlink" href="' + esc(hP(b.slug, p.n)) + '">Pass ' + esc(p.n) + '</a></td>' +
+        return '<tr data-href="' + esc(hP(b.slug, p.n)) + '"><td class="c-pass"><a class="rowlink" href="' + esc(hP(b.slug, p.n)) + '">Pass ' + esc(p.n) + '</a>' + wireChip(p) + '</td>' +
           '<td class="c-date num">' + timeTag(p.date) + '</td>' +
           '<td class="c-wide c-clip">' + (fq ? '<span class="clip" title="' + esc(fq) + '">“' + esc(fq) + '”</span>' : '<span class="muted">No feedback recorded</span>') + '</td>' +
           '<td class="c-num num">' + arr(p.ideas).length + '</td><td class="c-num num">' + chosenCount(p) + '</td></tr>'
@@ -301,7 +324,7 @@
     var out = top([{ label: 'Home', href: '#/' }, { label: title, href: hB(b.slug) }, { label: 'Pass ' + p.n }]) +
       '<div class="head"><h1>Pass ' + esc(p.n) + '</h1><p class="head__meta">' +
       ['<span>' + plural(n, 'idea', 'ideas') + '</span>', '<span>' + chosenCount(p) + ' chosen</span>',
-        arr(p.from).length ? '<span class="from">Grew from ' + ideaLinks(b, p.from) + '</span>' : ''].filter(Boolean).join('<span class="dot" aria-hidden="true"></span>') + '</p></div>'
+        arr(p.from).length ? '<span class="from">Grew from ' + ideaLinks(b, p.from) + '</span>' : ''].filter(Boolean).join('<span class="dot" aria-hidden="true"></span>') + wireChip(p) + '</p></div>'
     out += '<div class="controls">' + searchField('Search ideas', f.q) +
       '<button type="button" class="pill" data-act="chosen" aria-pressed="' + !!f.chosen + '">Chosen only</button>' +
       '<span class="controls__end">' + viewToggle() + '</span></div>' +
@@ -334,6 +357,7 @@
     return '<div class="tablewrap"><table class="table"><thead><tr><th class="c-check"><span class="vh">Select</span></th><th class="c-id">ID</th><th>Name</th><th class="c-wide">Bet</th><th class="c-status">Status</th>' + (hasEval ? '<th class="c-num c-eval">Eval</th>' : '') + '<th class="c-view"><span class="vh">View</span></th></tr></thead><tbody>' +
       list.map(function (i) {
         var score = i.eval && i.eval.score != null ? esc(i.eval.score) : '<span class="muted">·</span>'
+        if (i.eval && typeof i.eval.pass === 'boolean') score = '<span title="' + (i.eval.pass ? 'Passed' : 'Did not pass') + '">' + score + '</span>'
         return '<tr class="' + cls(i.id) + act(i.id) + '" data-key="' + esc(i.id) + '" data-id="' + esc(i.id) + '" data-href="' + esc(hI(b, i.id)) + '">' +
           '<td class="c-check">' + check(i.id, 'Select ' + i.id) + '</td>' +
           '<td class="c-id num"><a class="rowlink" href="' + esc(hI(b, i.id)) + '"' + cur(i.id) + '>' + esc(i.id) + '</a></td>' +
@@ -365,7 +389,7 @@
     var facts = ''
     if (arr(idea.parents).length) facts += fact('Grew from', ideaLinks(b, idea.parents))
     if (led.length) facts += fact('Led to', ideaLinks(b, led))
-    if (ev && (ev.score != null || ev.note)) facts += fact('Eval', (ev.score != null ? '<span class="num">' + esc(ev.score) + '</span>' : '') + (ev.note ? '<span class="facts__note">' + esc(ev.note) + '</span>' : ''))
+    if (ev && (ev.score != null || ev.note || ev.rank != null || typeof ev.pass === 'boolean' || hasScores(ev))) facts += fact('Eval', evalHtml(ev, p))
     if (facts) body += '<dl class="facts">' + facts + '</dl>'
     if (idea.source) body += '<p class="source panel__source"><code>' + esc(idea.source) + '</code><button type="button" class="iconbtn iconbtn--sm" data-act="copy" data-copy="' + esc(idea.source) + '" aria-label="Copy source path">' + ICON.copy + '</button></p>'
     if (logs.length) body += '<details class="panel__hist"><summary>History <span class="num muted">' + logs.length + '</span></summary>' + entries(b, logs) + '</details>'
@@ -375,6 +399,22 @@
       '<button type="button" class="iconbtn" data-act="step" data-to="' + esc(next || '') + '" aria-label="Next idea"' + (next ? '' : ' disabled') + '>' + ICON.next + '</button>' +
       '<button type="button" class="iconbtn" data-act="close" aria-label="Close panel">' + ICON.close + '</button></div></div>' +
       '<div class="panel__body">' + body + '</div>'
+  }
+  function hasScores(ev) { return !!ev && !!ev.scores && typeof ev.scores === 'object' && Object.keys(ev.scores).length > 0 }
+  // score, then passed or not, then rank in the pass, then each criterion, then the note: all quiet, all optional
+  function evalHtml(ev, p) {
+    var head = []
+    if (ev.score != null) head.push('<span class="num">' + esc(ev.score) + '</span>')
+    if (typeof ev.pass === 'boolean') head.push('<span class="muted">' + (ev.pass ? 'Passed' : 'Did not pass') + '</span>')
+    if (ev.rank != null) head.push('<span class="muted num">Rank ' + esc(ev.rank) + ' of ' + arr(p.ideas).length + '</span>')
+    var out = head.length ? '<span class="facts__line">' + head.join('<span class="dot" aria-hidden="true"></span>') + '</span>' : ''
+    if (hasScores(ev)) {
+      out += '<span class="facts__scores">' + Object.keys(ev.scores).map(function (k) {
+        return '<span class="facts__score"><span>' + esc(k) + '</span> <span class="num">' + esc(ev.scores[k]) + '</span></span>'
+      }).join('') + '</span>'
+    }
+    if (ev.note) out += '<span class="facts__note">' + esc(ev.note) + '</span>'
+    return out
   }
   function fact(k, v) { return '<div class="facts__row"><dt class="label">' + esc(k) + '</dt><dd>' + v + '</dd></div>' }
   function stepList(p) {
@@ -654,6 +694,10 @@
     if (!parts.length) return { page: 'index', key: 'index' }
     var slug = parts[0]
     if (parts.length === 1) return { page: 'brainstorm', slug: slug, key: 'b:' + slug }
+    if (parts[1] === 'compare') {
+      var cids = String(parts[2] || '').split(',').map(function (s) { return s.trim() }).filter(Boolean)
+      return { page: 'compare', slug: slug, ids: cids, key: 'c:' + slug + '/' + cids.join(',') }
+    }
     var m = /^pass-(\d+)$/.exec(parts[1])
     if (!m) return { page: 'brainstorm', slug: slug, key: 'b:' + slug }
     if (parts[2] && parts[3] === 'view') return { page: 'view', slug: slug, n: +m[1], id: parts[2], key: 'v:' + slug + '/' + m[1] }
@@ -673,13 +717,15 @@
     else if (prev && !prev.id && !state.panelId) state.panelPushed = true
     state.route = r
 
-    if (r.page === 'view') {
+    stopFit()
+    if (r.page === 'view' || r.page === 'compare') {
       state.pageKey = r.key
       state.sel.clear(); updateBar()
       state.panelId = null
       $app.classList.remove('is-open')
       $panel.setAttribute('inert', '')
-      renderViewer(r, samePage)
+      if (r.page === 'view') renderViewer(r, samePage)
+      else renderCompare(r, samePage)
       return
     }
     $app.classList.remove('is-viewer')
@@ -727,6 +773,7 @@
       (next ? '<a class="iconbtn" data-dir="next" href="' + esc(hV(b, next)) + '" aria-label="Next idea, ' + esc(next) + '">' + ICON.next + '</a>'
             : '<span class="iconbtn is-off" aria-hidden="true">' + ICON.next + '</span>') + '</div>'
     var tools = '<div class="vbar__tools">' + (mark(idea.status) || '') + stepper +
+      (url ? widthToggle(false) + sizePresets() : '') +
       (url ? '<a class="iconbtn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open in new tab">' + ICON.out + '</a>' : '') +
       themeBtn() + '</div>'
     var frame = url
@@ -734,15 +781,177 @@
       : '<div class="vempty"><p class="vempty__title">No live view for this idea</p>' +
         (idea.source ? '<p class="vempty__src"><span class="label">Source</span><span class="source"><code>' + esc(idea.source) + '</code><button type="button" class="iconbtn iconbtn--sm" data-act="copy" data-copy="' + esc(idea.source) + '" aria-label="Copy source path">' + ICON.copy + '</button></span></p>' : '') +
         '<p><a class="idlink" href="' + esc(hI(b, idea.id)) + '">Back to pass ' + esc(p.n) + '</a></p></div>'
-    $main.innerHTML = '<div class="viewer"><header class="vbar">' + crumbs + tools + '</header><div class="vframe">' + frame + '</div></div>'
+    $main.innerHTML = '<div class="viewer"><header class="vbar">' + crumbs + tools + '</header><div class="vframe' + (url && state.width === 'phone' ? ' is-phone' : '') + '" style="--pw:' + state.phoneW + 'px">' + frame +
+      (url ? grip('left') + grip('right') + '<span class="vthumb" aria-hidden="true"></span><span class="vsize num" aria-hidden="true">' + state.phoneW + ' px</span>' : '') + '</div></div>'
     $app.classList.add('is-viewer')
     var ifr = $main.querySelector('iframe')
-    if (ifr) ifr.addEventListener('load', function () { ifr.classList.add('is-loaded') })
+    if (ifr) ifr.addEventListener('load', function () { ifr.classList.add('is-loaded'); overlayScroll(ifr) })
     // keep the keyboard where it was, so stepping can carry on
     var again = refocus && $main.querySelector('[data-dir="' + refocus + '"]')
     if (again) again.focus()
     else if (!samePage) $main.focus({ preventScroll: true })
   }
+  /* Phone width: a grip on each side. Dragging one widens or narrows the frame on both sides, so it stays centred.
+     Arrow keys step 10px (Shift: 50px); a double-click or Home goes back to 390. Kept while stepping through ideas, not remembered. */
+  var PHONE_MIN = 320
+  var PRESETS = [[320, 'Small phone'], [390, 'Phone, the default'], [768, 'Tablet']]
+  /* Shown in Phone only: one press sets the width, and 390 is the way back */
+  function sizePresets() {
+    return '<div class="seg seg--size" role="group" aria-label="Phone frame width">' + PRESETS.map(function (p) {
+      return '<button type="button" class="num" data-act="phonew" data-w="' + p[0] + '" title="' + p[1] + '" aria-label="' + p[0] + ' pixels, ' + p[1] + '" aria-pressed="' + (state.phoneW === p[0]) + '">' + p[0] + '</button>'
+    }).join('') + '</div>'
+  }
+  function grip(side) {
+    return '<div class="vgrip vgrip--' + side + '" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Phone frame width"' +
+      ' aria-valuemin="' + PHONE_MIN + '" aria-valuenow="' + state.phoneW + '" data-side="' + side + '"></div>'
+  }
+  function phoneMax(vf) { return Math.max(PHONE_MIN, vf.clientWidth - 48) }
+  function setPhoneW(vf, w) {
+    state.phoneW = Math.round(Math.min(phoneMax(vf), Math.max(PHONE_MIN, w)))
+    vf.style.setProperty('--pw', state.phoneW + 'px')
+    var g = vf.querySelectorAll('.vgrip'); for (var i = 0; i < g.length; i++) { g[i].setAttribute('aria-valuenow', state.phoneW); g[i].setAttribute('aria-valuemax', phoneMax(vf)) }
+    var n = vf.querySelector('.vsize'); if (n) n.textContent = state.phoneW + ' px'
+    var b = document.querySelectorAll('[data-act="phonew"]'); for (var j = 0; j < b.length; j++) b[j].setAttribute('aria-pressed', String(+b[j].getAttribute('data-w') === state.phoneW))
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var g = e.target.closest && e.target.closest('.vgrip'); if (!g || e.button !== 0) return
+    var vf = g.parentNode, x0 = e.clientX, w0 = state.phoneW, dir = g.getAttribute('data-side') === 'left' ? -1 : 1
+    e.preventDefault(); g.setPointerCapture(e.pointerId); vf.classList.add('is-sizing')
+    function move(ev) { setPhoneW(vf, w0 + dir * 2 * (ev.clientX - x0)) }
+    function up() { vf.classList.remove('is-sizing'); g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up) }
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up)
+  })
+  document.addEventListener('dblclick', function (e) { var g = e.target.closest && e.target.closest('.vgrip'); if (g) setPhoneW(g.parentNode, PHONE_W) })
+  document.addEventListener('keydown', function (e) {
+    var g = e.target.closest && e.target.closest('.vgrip'); if (!g) return
+    var vf = g.parentNode, step = e.shiftKey ? 50 : 10, out = g.getAttribute('data-side') === 'left' ? -1 : 1
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { setPhoneW(vf, state.phoneW + (e.key === 'ArrowRight' ? out : -out) * step); e.preventDefault(); e.stopPropagation() }
+    else if (e.key === 'Home') { setPhoneW(vf, PHONE_W); e.preventDefault(); e.stopPropagation() }
+    else if (e.key === 'End') { setPhoneW(vf, phoneMax(vf)); e.preventDefault(); e.stopPropagation() }
+  }, true)
+
+  /* The frame hides the idea's scroll bar and shows a thin indicator only while it scrolls, like a phone.
+     Only for ideas on the same origin; anything else keeps its own bar. */
+  function overlayScroll(ifr) {
+    var win, doc
+    try { win = ifr.contentWindow; doc = ifr.contentDocument; if (!doc || !doc.documentElement) return } catch (e) { return }
+    var st = doc.createElement('style')
+    st.textContent = 'html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}'
+    doc.head ? doc.head.appendChild(st) : doc.documentElement.appendChild(st)
+    var vf = ifr.parentNode, th = vf.querySelector('.vthumb'), timer = 0
+    if (!th) return
+    function show() {
+      var se = doc.scrollingElement || doc.documentElement, ch = win.innerHeight, sh = se.scrollHeight
+      if (sh <= ch + 1) return
+      var r = ifr.getBoundingClientRect(), v = vf.getBoundingClientRect()
+      var h = Math.max(32, r.height * ch / sh), top = (r.height - h) * se.scrollTop / (sh - ch)
+      th.style.height = h + 'px'
+      th.style.transform = 'translate(' + (r.right - v.left - 7) + 'px,' + (r.top - v.top + top) + 'px)'
+      th.classList.add('is-on')
+      clearTimeout(timer); timer = setTimeout(function () { th.classList.remove('is-on') }, 700)
+    }
+    win.addEventListener('scroll', show, { passive: true })
+  }
+
+  /* Desktop or Phone: one switch for the viewer and compare, remembered */
+  function widthToggle(off) {
+    function btn(w, label) {
+      return '<button type="button" data-act="width" data-width="' + w + '" aria-label="' + label + '" title="' + label + '" aria-pressed="' + (state.width === w) + '"' + (off ? ' disabled' : '') + '>' +
+        ICON[w] + '</button>'
+    }
+    return '<div class="seg seg--width" role="group" aria-label="Frame width">' + btn('desktop', 'Desktop') + btn('phone', 'Phone') + '</div>'
+  }
+  function setWidth(w) {
+    state.width = w === 'phone' ? 'phone' : 'desktop'
+    store.set('width', state.width)
+    var segs = document.querySelectorAll('[data-act="width"]')
+    for (var i = 0; i < segs.length; i++) segs[i].setAttribute('aria-pressed', String(segs[i].getAttribute('data-width') === state.width))
+    var vf = $main.querySelector('.vframe'); if (vf && vf.querySelector('iframe')) vf.classList.toggle('is-phone', state.width === 'phone')
+    var cm = $main.querySelector('.cmp'); if (cm) { cm.classList.toggle('is-phone', state.width === 'phone'); fitFrames() }
+  }
+
+  /* ---------- compare: two or three ideas side by side ---------- */
+
+  var PHONE_W = 390, DESKTOP_W = 1280
+  var fitRO = typeof ResizeObserver === 'function' ? new ResizeObserver(function () { fitFrames() }) : null
+  function stopFit() { if (fitRO) fitRO.disconnect() }
+
+  /* each live frame is laid out at a real width (1280 desktop, 390 phone) and scaled down to fit its column */
+  function fitFrames() {
+    var cm = $main.querySelector('.cmp')
+    if (!cm) return
+    var phone = cm.classList.contains('is-phone')
+    var fits = cm.querySelectorAll('.cmp__fit')
+    for (var i = 0; i < fits.length; i++) {
+      var fit = fits[i], stage = fit.parentNode, ifr = fit.querySelector('iframe')
+      var w = stage.clientWidth, h = stage.clientHeight
+      if (!w || !h || !ifr) continue
+      var L, s
+      if (phone) { L = PHONE_W; s = Math.min(1, Math.max(0.1, (w - 32) / L)) }
+      else { L = Math.max(DESKTOP_W, w); s = w / L }
+      fit.style.width = (L * s) + 'px'
+      fit.style.left = ((w - L * s) / 2) + 'px'
+      ifr.style.width = L + 'px'
+      ifr.style.height = (h / s) + 'px'
+      ifr.style.transform = s === 1 ? '' : 'scale(' + s + ')'
+    }
+  }
+  window.addEventListener('resize', function () { if (state.route && state.route.page === 'compare') fitFrames() })
+
+  function renderCompare(r, samePage) {
+    var b = findB(r.slug)
+    $app.classList.remove('is-viewer')
+    if (!b) { $main.innerHTML = pageMissing('The brainstorm “' + r.slug + '”'); return }
+    var I = info(b), seen = {}, ids = [], missing = null
+    r.ids.forEach(function (id) {
+      if (seen[id]) return
+      seen[id] = true
+      if (I.ideas[id]) ids.push(id); else if (!missing) missing = id
+    })
+    if (missing || !ids.length) { $main.innerHTML = pageMissing(missing ? 'The idea “' + missing + '”' : 'An idea to compare'); return }
+    var hits = ids.slice(0, 3).map(function (id) { return I.ideas[id] })
+    var anyUrl = hits.some(function (h) { return !!safeUrl(h.idea.url) })
+    if (state.cmp.key !== r.key) { state.cmp.key = r.key; state.cmp.mode = anyUrl ? 'live' : 'pic' }
+    var live = state.cmp.mode === 'live' && anyUrl
+    var title = b.title || b.slug, back = hP(b.slug, hits[0].pass.n)
+    state.cmp.back = back
+    document.title = 'Compare ' + hits.map(function (h) { return h.idea.id }).join(', ') + ' / ' + title
+    var crumbs = '<nav class="crumbs vbar__crumbs" aria-label="Breadcrumb"><ol>' +
+      '<li class="crumb--far"><a href="#/">Home</a></li>' +
+      '<li class="crumb--far"><a href="' + esc(hB(b.slug)) + '">' + esc(title) + '</a></li>' +
+      '<li><span aria-current="page">Compare</span></li></ol></nav>'
+    var modeSeg = '<div class="seg" role="group" aria-label="Show">' +
+      '<button type="button" data-act="cmpmode" data-mode="live" aria-pressed="' + live + '"' + (anyUrl ? '' : ' disabled') + '>Live</button>' +
+      '<button type="button" data-act="cmpmode" data-mode="pic" aria-pressed="' + !live + '">Picture</button></div>'
+    var tools = '<div class="vbar__tools">' + modeSeg + widthToggle(!live) +
+      '<a class="iconbtn" data-replace href="' + esc(back) + '" aria-label="Close compare, back to pass ' + esc(hits[0].pass.n) + '">' + ICON.close + '</a>' +
+      themeBtn() + '</div>'
+    var cols = hits.map(function (h, k) {
+      var idea = h.idea, url = safeUrl(idea.url), label = idea.id + (idea.name ? ', ' + idea.name : '')
+      var stage = live && url
+        ? '<div class="cmp__fit"><iframe title="' + esc(label) + '" src="' + esc(url) + '"></iframe></div>'
+        : '<div class="cmp__pic">' + tile(b.slug, idea, 'Illustration of ' + (idea.name || idea.id)) +
+          (live ? '<p class="cmp__note">No live view</p>' : '') + '</div>'
+      return '<section class="cmp__col" aria-label="' + esc(label) + '"><div class="cmp__top"><div class="cmp__head">' +
+        '<span class="cmp__id num">' + esc(idea.id) + '</span>' +
+        (idea.name ? '<span class="cmp__name">' + esc(idea.name) + '</span>' : '') + mark(idea.status) +
+        '<span class="cmp__pos num" aria-hidden="true">' + (k + 1) + ' of ' + hits.length + '</span>' +
+        '<a class="iconbtn iconbtn--sm cmp__open" href="' + esc(hV(b, idea.id)) + '" aria-label="Open ' + esc(idea.id) + ' in the viewer">' + ICON.expand + '</a></div>' +
+        (idea.bet ? '<p class="cmp__bet" title="' + esc(idea.bet) + '">' + esc(idea.bet) + '</p>' : '') + '</div>' +
+        '<div class="cmp__stage">' + stage + '</div></section>'
+    }).join('')
+    $main.innerHTML = '<div class="viewer compare"><header class="vbar">' + crumbs + tools + '</header>' +
+      '<div class="cmp' + (live && state.width === 'phone' ? ' is-phone' : '') + '" style="--cols:' + hits.length + '">' + cols + '</div></div>'
+    $app.classList.add('is-viewer')
+    var frames = $main.querySelectorAll('.cmp iframe')
+    for (var i = 0; i < frames.length; i++) frames[i].addEventListener('load', function () { this.classList.add('is-loaded') })
+    fitFrames()
+    var cm = $main.querySelector('.cmp')
+    if (fitRO && cm) fitRO.observe(cm)
+    if (!samePage) $main.focus({ preventScroll: true })
+  }
+  function leaveCompare() { go(state.cmp.back || '#/', true) }
+
   function leaveViewer() {
     var r = state.route, b = r && findB(r.slug)
     if (b && info(b).ideas[r.id]) go(hI(b, r.id), true)
@@ -780,7 +989,10 @@
     $selbar.classList.toggle('is-on', n > 0)
     if (n) $selbar.removeAttribute('inert'); else $selbar.setAttribute('inert', '')
     $main.classList.toggle('has-selection', n > 0)
+    var canCmp = !!state.route && state.route.page === 'pass' && (n === 2 || n === 3)
+    if ($selcmp) { $selcmp.hidden = !canCmp; $selcopy.classList.toggle('pill--solid', !canCmp) }
   }
+  function selectedIds() { return state.selKeys.filter(function (k) { return state.sel.has(k) }) }
   function selectionText() {
     return state.selKeys.filter(function (k) { return state.sel.has(k) }).join(', ')
   }
@@ -831,6 +1043,14 @@
         var segs = document.querySelectorAll('[data-act="view"]')
         for (var i = 0; i < segs.length; i++) segs[i].setAttribute('aria-pressed', String(segs[i].getAttribute('data-view') === state.view))
         fill(); markActive()
+      } else if (a === 'phonew') {
+        var pv = $main.querySelector('.vframe'); if (pv) setPhoneW(pv, +t.getAttribute('data-w'))
+      } else if (a === 'width') {
+        setWidth(t.getAttribute('data-width'))
+      } else if (a === 'cmpmode') {
+        state.cmp.mode = t.getAttribute('data-mode') === 'pic' ? 'pic' : 'live'
+        renderCompare(state.route, true)
+        var mb = $main.querySelector('[data-act="cmpmode"][data-mode="' + state.cmp.mode + '"]'); if (mb) mb.focus()
       } else if (a === 'chosen') {
         var f = filt(); f.chosen = !f.chosen
         t.setAttribute('aria-pressed', String(f.chosen))
@@ -848,7 +1068,7 @@
       else if (a === 'copy') copyText(t.getAttribute('data-copy') || '', t)
       return
     }
-    var dir = e.target.closest('a[data-dir]')
+    var dir = e.target.closest('a[data-dir], a[data-replace]')
     if (dir && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
       e.preventDefault(); go(dir.getAttribute('href'), true); return
     }
@@ -858,6 +1078,10 @@
   })
   $scrim.addEventListener('click', closePanel)
   $selcopy.addEventListener('click', function () { copyText(selectionText(), $selcopy) })
+  if ($selcmp) $selcmp.addEventListener('click', function () {
+    var ids = selectedIds(), r = state.route
+    if (r && r.slug && ids.length >= 2 && ids.length <= 3) go(hC(r.slug, ids))
+  })
   $selclear.addEventListener('click', function () {
     state.sel.clear()
     var boxes = $main.querySelectorAll('input[data-sel]')
@@ -883,6 +1107,12 @@
   })
 
   document.addEventListener('keydown', function (e) {
+    if (state.route && state.route.page === 'compare') {
+      var ct = (e.target.tagName || '').toLowerCase()
+      if (ct === 'input' || ct === 'textarea' || ct === 'select' || e.target.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Escape') { e.preventDefault(); leaveCompare() }
+      return
+    }
     if (state.route && state.route.page === 'view') {
       var vt = (e.target.tagName || '').toLowerCase()
       if (vt === 'input' || vt === 'textarea' || vt === 'select' || e.target.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return

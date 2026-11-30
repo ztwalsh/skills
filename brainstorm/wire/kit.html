@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wireframe kit</title>
+<link rel="stylesheet" href="wire.css">
+<style>
+  /* layout for this catalogue page only; wireframes use wire.css alone */
+  .kit { max-width: 1120px; margin: 0 auto; padding: var(--w-7) var(--w-5) var(--w-8); display: flex; flex-direction: column; gap: var(--w-7); }
+  .kit-head { display: flex; flex-direction: column; gap: var(--w-2); }
+  .kit-sec { display: flex; flex-direction: column; gap: var(--w-4); padding-top: var(--w-5); border-top: 1px solid var(--w-rule); }
+  .kit-sec > .w-h2 { margin-bottom: var(--w-1); }
+  .kit-demo { padding: var(--w-5); border: 1px solid var(--w-rule); border-radius: var(--w-r-lg); background: var(--w-paper); min-width: 0; }
+  .kit-demo--wash { background: var(--w-wash); }
+  .kit-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--w-4); }
+  .kit-block { display: flex; flex-direction: column; gap: var(--w-3); min-width: 0; }
+  code { font: 12px/1.6 var(--w-mono); color: var(--w-ink-2); background: var(--w-wash); border: 1px solid var(--w-rule); border-radius: var(--w-r-sm); padding: 1px 6px; overflow-wrap: anywhere; }
+  .kit-classes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .kit-overlay { position: relative; height: 320px; border-radius: var(--w-r-lg); overflow: hidden; border: 1px solid var(--w-rule); background: var(--w-paper); }
+  .kit-overlay .w-stack { padding: var(--w-5); }
+  @media (max-width: 640px) { .kit { padding: var(--w-5) var(--w-4) var(--w-7); gap: var(--w-6); } .kit-demo { padding: var(--w-4); } }
+</style>
+</head>
+<body>
+<main class="kit">
+
+  <header class="kit-head">
+    <h1 class="w-h1">Wireframe kit</h1>
+    <p class="w-lead">Every block a wire-fidelity idea may use, with its class. Link <code>../../../wire/wire.css</code> from an idea's <code>index.html</code>, copy the blocks you need, and keep real words for headings and labels.</p>
+  </header>
+
+  <!-- A whole wireframe, the way an idea page is put together -->
+  <section class="kit-sec">
+    <h2 class="w-h2">A whole idea</h2>
+    <p class="w-text w-muted">A frame beside its notes. The numbered marks tie each part of the bet to the block that carries it.</p>
+    <div class="kit-demo kit-demo--wash">
+      <div class="w-board">
+        <div class="w-frame w-frame--bare">
+          <div class="w-frame__bar"><span class="w-frame__url">ledger.app/reports</span></div>
+          <nav class="w-nav">
+            <span class="w-logo">Ledger</span>
+            <div class="w-nav__links">
+              <a class="w-nav__link" href="#">Overview</a>
+              <a class="w-nav__link w-is-active" href="#">Reports</a>
+              <a class="w-nav__link" href="#">Invoices</a>
+            </div>
+            <div class="w-nav__end"><span class="w-avatar"></span></div>
+          </nav>
+          <div class="w-frame__body">
+            <aside class="w-side">
+              <span class="w-side__label">Reports</span>
+              <a class="w-side__item w-is-active" href="#"><span class="w-icon"></span>Monthly close</a>
+              <a class="w-side__item" href="#"><span class="w-icon"></span>Cash flow</a>
+              <a class="w-side__item" href="#"><span class="w-icon"></span>Spend by team</a>
+            </aside>
+            <div class="w-main">
+              <div class="w-row w-between w-wrap">
+                <div class="w-stack w-gap-1">
+                  <h3 class="w-h2">October close</h3>
+                  <span class="w-label">Closes in 4 days · 3 of 7 steps done</span>
+                </div>
+                <div class="w-row w-pin"><span class="w-mark">1</span><button class="w-btn">Export</button><button class="w-btn w-btn--primary">Review next step</button></div>
+              </div>
+              <div class="w-grid-3">
+                <div class="w-card"><span class="w-label">Revenue</span><span class="w-big">$184.2k</span><div class="w-bar" style="--w-v:72"></div></div>
+                <div class="w-card"><span class="w-label">Expenses</span><span class="w-big">$96.4k</span><div class="w-bar" style="--w-v:48"></div></div>
+                <div class="w-card w-pin"><span class="w-mark">2</span><span class="w-label">Unreconciled</span><span class="w-big">12</span><div class="w-bar" style="--w-v:18"></div></div>
+              </div>
+              <div class="w-table-wrap">
+                <table class="w-table">
+                  <thead><tr><th>Step</th><th>Owner</th><th>Status</th><th class="w-end">Items</th></tr></thead>
+                  <tbody>
+                    <tr><td>Match bank feed</td><td><span class="w-row w-gap-2"><span class="w-avatar w-avatar--sm"></span>Priya</span></td><td><span class="w-chip w-chip--solid">Done</span></td><td class="w-end">212</td></tr>
+                    <tr><td>Accrue payroll</td><td><span class="w-row w-gap-2"><span class="w-avatar w-avatar--sm"></span>Tomás</span></td><td><span class="w-chip w-chip--strong">In review</span></td><td class="w-end">38</td></tr>
+                    <tr><td>Reconcile cards</td><td><span class="w-row w-gap-2"><span class="w-avatar w-avatar--sm"></span>Ines</span></td><td><span class="w-chip">Not started</span></td><td class="w-end">12</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="w-notes">
+          <span class="w-notes__title">The bet</span>
+          <div class="w-note"><span class="w-mark">1</span><p><strong>One next step, always.</strong> The primary action names the step, so nobody has to read the table to know what to do.</p></div>
+          <div class="w-note"><span class="w-mark">2</span><p><strong>The blocker gets a number.</strong> Unreconciled items sit beside the totals, because they are what stops the close.</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-sec">
+    <h2 class="w-h2">Frames</h2>
+    <div class="kit-pair">
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-frame</code><code>w-frame__bar</code><code>w-frame__url</code><code>w-frame__body</code><code>w-frame--bare</code><code>w-main</code></div>
+        <div class="w-frame w-frame--bare">
+          <div class="w-frame__bar"><span class="w-frame__url">example.com/settings</span></div>
+          <nav class="w-nav"><span class="w-logo">Fernway</span><div class="w-nav__end"><span class="w-avatar"></span></div></nav>
+          <div class="w-main w-gap-4">
+            <span class="w-h2">Settings</span>
+            <div class="w-lines"><span class="w-line"></span><span class="w-line w-line--90"></span><span class="w-line w-line--50"></span></div>
+            <div class="w-row"><button class="w-btn w-btn--primary">Save</button><button class="w-btn">Cancel</button></div>
+          </div>
+        </div>
+        <p class="w-text w-muted">A page, up to 1280 wide, at least 640 tall unless <code>w-frame--bare</code>. Leave out the bar when the browser is not part of the idea.</p>
+      </div>
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-frame w-frame--phone</code><code>w-canvas</code><code>w-board</code><code>w-board--phone</code></div>
+        <div class="kit-demo kit-demo--wash" style="padding:16px">
+          <div class="w-frame w-frame--phone" style="min-height:0;width:260px">
+            <div class="w-main w-gap-3"><span class="w-h3">Phone, 390 wide</span><div class="w-img w-img--wide"></div><div class="w-lines"><span class="w-line"></span><span class="w-line w-line--50"></span></div><button class="w-btn w-btn--primary w-btn--block">Continue</button></div>
+          </div>
+        </div>
+        <p class="w-text w-muted"><code>w-canvas</code> on the body gives frames a quiet ground. <code>w-board</code> puts a frame beside its notes. On a screen under 640 wide, a phone frame on a <code>w-canvas</code> becomes the screen itself, full height with no outline, and its notes follow below.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-sec">
+    <h2 class="w-h2">Navigation</h2>
+    <div class="kit-block">
+      <div class="kit-classes"><code>w-nav</code><code>w-logo</code><code>w-nav__links</code><code>w-nav__link w-is-active</code><code>w-nav__end</code></div>
+      <div class="kit-demo" style="padding:0">
+        <nav class="w-nav" style="border-bottom:0">
+          <span class="w-logo">Harbor</span>
+          <div class="w-nav__links"><a class="w-nav__link w-is-active" href="#">Inbox</a><a class="w-nav__link" href="#">Projects</a><a class="w-nav__link" href="#">People</a></div>
+          <div class="w-nav__end"><button class="w-btn w-btn--sm">Invite</button><span class="w-avatar"></span></div>
+        </nav>
+      </div>
+    </div>
+    <div class="kit-pair">
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-side</code><code>w-side__label</code><code>w-side__item w-is-active</code><code>w-icon</code></div>
+        <div class="kit-demo" style="padding:0;display:flex">
+          <aside class="w-side" style="border-right:0;width:100%">
+            <span class="w-side__label">Workspace</span>
+            <a class="w-side__item w-is-active" href="#"><span class="w-icon"></span>Home</a>
+            <a class="w-side__item" href="#"><span class="w-icon"></span>Calendar</a>
+            <a class="w-side__item" href="#"><span class="w-icon"></span>Files</a>
+          </aside>
+        </div>
+      </div>
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-tabs</code><code>w-tab w-is-active</code><code>w-segment</code></div>
+        <div class="kit-demo w-stack w-gap-5">
+          <div class="w-tabs"><a class="w-tab w-is-active" href="#">Activity</a><a class="w-tab" href="#">Members</a><a class="w-tab" href="#">Settings</a></div>
+          <div class="w-segment"><button class="w-is-active">Week</button><button>Month</button><button>Year</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-sec">
+    <h2 class="w-h2">Text</h2>
+    <div class="kit-pair">
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-h1</code><code>w-h2</code><code>w-h3</code><code>w-lead</code><code>w-text</code><code>w-label</code><code>w-big</code></div>
+        <div class="kit-demo w-stack w-gap-3">
+          <span class="w-label">Label, 12</span>
+          <span class="w-h1">Heading one, 28</span>
+          <span class="w-h2">Heading two, 20</span>
+          <span class="w-h3">Heading three, 16</span>
+          <p class="w-text">Body text, 14. Real words where the words are the idea.</p>
+          <span class="w-big">2,481</span>
+        </div>
+      </div>
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-lines</code><code>w-line</code><code>w-line--90 / 70 / 50 / 30</code><code>w-line--thick</code></div>
+        <div class="kit-demo w-stack w-gap-4">
+          <span class="w-h3">Why this plan</span>
+          <div class="w-lines"><span class="w-line"></span><span class="w-line w-line--90"></span><span class="w-line w-line--70"></span></div>
+          <div class="w-lines"><span class="w-line w-line--thick w-line--50"></span><span class="w-line w-line--30"></span></div>
+        </div>
+        <p class="w-text w-muted">Bars stand in for body copy that does not matter to the bet. Headings and labels stay real.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-sec">
+    <h2 class="w-h2">Controls</h2>
+    <div class="kit-pair">
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-btn</code><code>w-btn--primary</code><code>w-btn--ghost</code><code>w-btn--sm</code><code>w-btn--icon</code><code>w-btn--block</code></div>
+        <div class="kit-demo w-stack w-gap-4">
+          <div class="w-row w-wrap"><button class="w-btn w-btn--primary">Save changes</button><button class="w-btn">Cancel</button><button class="w-btn w-btn--ghost">Skip</button></div>
+          <div class="w-row w-wrap"><button class="w-btn w-btn--sm">Small</button><button class="w-btn w-btn--icon" aria-label="More"><span class="w-icon w-icon--round"></span></button><button class="w-btn"><span class="w-icon"></span>With icon</button></div>
+          <button class="w-btn w-btn--primary w-btn--block">Continue</button>
+        </div>
+      </div>
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-field</code><code>w-input</code><code>w-select</code><code>w-textarea</code><code>w-hint</code></div>
+        <div class="kit-demo w-stack w-gap-4">
+          <label class="w-field"><span class="w-label">Work email</span><input class="w-input" placeholder="name@company.com"></label>
+          <label class="w-field"><span class="w-label">Team size</span><select class="w-select"><option>11 to 50</option></select><span class="w-hint">Used to suggest a plan.</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="kit-block">
+      <div class="kit-classes"><code>w-option</code><code>w-check</code><code>w-radio</code><code>w-toggle</code></div>
+      <div class="kit-demo w-row w-wrap w-gap-6">
+        <label class="w-option"><input type="checkbox" class="w-check" checked>Email me a copy</label>
+        <label class="w-option"><input type="checkbox" class="w-check">Remember this device</label>
+        <label class="w-option"><input type="radio" name="r" class="w-radio" checked>Monthly</label>
+        <label class="w-option"><input type="radio" name="r" class="w-radio">Yearly</label>
+        <label class="w-option"><input type="checkbox" class="w-toggle" checked>Auto-renew</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-sec">
+    <h2 class="w-h2">Content</h2>
+    <div class="kit-pair">
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-card</code><code>w-card--flat</code><code>w-card--strong</code><code>w-img</code></div>
+        <div class="w-grid-2">
+          <div class="w-card"><div class="w-img w-img--wide"></div><span class="w-h3">Lisbon in May</span><div class="w-lines"><span class="w-line"></span><span class="w-line w-line--50"></span></div></div>
+          <div class="w-card w-card--flat"><span class="w-label">This week</span><span class="w-big">14.2 h</span><div class="w-chart" style="height:72px"><span class="w-col" style="--w-v:50"></span><span class="w-col" style="--w-v:80"></span><span class="w-col" style="--w-v:35"></span><span class="w-col w-is-active" style="--w-v:100"></span><span class="w-col" style="--w-v:60"></span></div><span class="w-label">Up 2 h on last week</span></div>
+        </div>
+      </div>
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-img--square</code><code>w-img--wide</code><code>w-img--tall</code><code>w-img</code><span class="w-label">plain is 4:3</span></div>
+        <div class="w-row w-row--top"><div class="w-img w-img--square" style="width:96px"></div><div class="w-img w-img--tall" style="width:96px"></div><div class="w-img w-img--wide" style="width:180px"></div></div>
+      </div>
+    </div>
+    <div class="kit-pair">
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-list</code><code>w-item</code><code>w-item__main</code><code>w-item__end</code><code>w-avatar</code></div>
+        <div class="kit-demo" style="padding-block:4px">
+          <div class="w-list">
+            <div class="w-item"><span class="w-avatar"></span><div class="w-item__main"><span>Maya Lindqvist</span><span class="w-label">Sent the March invoice</span></div><span class="w-item__end w-label">2m</span></div>
+            <div class="w-item"><span class="w-avatar"></span><div class="w-item__main"><span>Dev Okafor</span><span class="w-label">Commented on Roadmap</span></div><span class="w-item__end w-label">1h</span></div>
+            <div class="w-item"><span class="w-avatar"></span><div class="w-item__main"><span>Ana Ruiz</span><span class="w-label">Joined the team</span></div><span class="w-item__end w-label">Tue</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-table</code><code>w-table-wrap</code><code>w-end</code></div>
+        <div class="kit-demo" style="padding-block:4px">
+          <div class="w-table-wrap"><table class="w-table">
+            <thead><tr><th>Plan</th><th>Seats</th><th class="w-end">Monthly</th></tr></thead>
+            <tbody><tr><td>Starter</td><td>3</td><td class="w-end">$24</td></tr><tr><td>Team</td><td>12</td><td class="w-end">$96</td></tr><tr><td>Business</td><td>40</td><td class="w-end">$380</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+    <div class="kit-pair">
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-chip</code><code>w-chip--strong</code><code>w-chip--solid</code><code>w-avatars</code><code>w-avatar--sm / --lg</code></div>
+        <div class="kit-demo w-stack w-gap-4">
+          <div class="w-row w-wrap w-gap-2"><span class="w-chip">Draft</span><span class="w-chip w-chip--strong">In review</span><span class="w-chip w-chip--solid">Shipped</span></div>
+          <div class="w-row w-gap-4"><span class="w-avatars"><span class="w-avatar"></span><span class="w-avatar"></span><span class="w-avatar"></span></span><span class="w-avatar w-avatar--sm"></span><span class="w-avatar w-avatar--lg"></span></div>
+        </div>
+      </div>
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-chart</code><code>w-col</code><code>w-bar</code><code>w-divider</code><span class="w-label">set --w-v from 0 to 100</span></div>
+        <div class="kit-demo w-stack w-gap-4">
+          <div class="w-chart"><span class="w-col" style="--w-v:40"></span><span class="w-col" style="--w-v:62"></span><span class="w-col" style="--w-v:55"></span><span class="w-col" style="--w-v:80"></span><span class="w-col w-is-active" style="--w-v:94"></span><span class="w-col" style="--w-v:70"></span><span class="w-col" style="--w-v:58"></span></div>
+          <hr class="w-divider">
+          <div class="w-bar" style="--w-v:64"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-sec">
+    <h2 class="w-h2">Overlays and empty states</h2>
+    <div class="kit-pair">
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-scrim</code><code>w-modal</code><code>w-modal__foot</code></div>
+        <div class="kit-overlay">
+          <div class="w-stack"><span class="w-h3">Projects</span><div class="w-lines"><span class="w-line"></span><span class="w-line w-line--70"></span></div></div>
+          <div class="w-scrim">
+            <div class="w-modal">
+              <span class="w-h2">Delete project?</span>
+              <p class="w-text w-muted">Its 14 tasks move to the archive for 30 days.</p>
+              <div class="w-modal__foot"><button class="w-btn">Cancel</button><button class="w-btn w-btn--primary">Delete</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-scrim w-scrim--sheet</code><code>w-sheet</code></div>
+        <div class="kit-overlay">
+          <div class="w-stack"><span class="w-h3">Map</span><div class="w-img w-img--wide"></div></div>
+          <div class="w-scrim w-scrim--sheet">
+            <div class="w-sheet">
+              <span class="w-h3">Share location</span>
+              <label class="w-option"><input type="radio" name="s" class="w-radio" checked>For one hour</label>
+              <label class="w-option"><input type="radio" name="s" class="w-radio">Until I stop</label>
+              <button class="w-btn w-btn--primary w-btn--block">Share</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="kit-block">
+      <div class="kit-classes"><code>w-empty</code></div>
+      <div class="w-empty">
+        <span class="w-h3">No reports yet</span>
+        <p class="w-text">Reports appear here after your first month closes.</p>
+        <button class="w-btn">Import last month</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-sec">
+    <h2 class="w-h2">Annotations</h2>
+    <div class="kit-pair">
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-mark</code><code>w-pin</code><span class="w-label">on a boxed block, with the mark as its first child</span></div>
+        <div class="kit-demo">
+          <div class="w-card w-pin"><span class="w-mark">1</span><span class="w-h3">Upcoming payment</span><span class="w-big">$1,240</span><span class="w-label">Due 14 Nov</span></div>
+        </div>
+        <div class="kit-classes"><code>w-pin--end</code><span class="w-label">on an unboxed block: a heading, a stack of text, a block at the frame's edge</span></div>
+        <div class="kit-demo">
+          <div class="w-stack w-gap-1 w-pin--end"><span class="w-mark">2</span><span class="w-h1">11 days</span><span class="w-text w-muted">in a row. Today is still empty.</span></div>
+        </div>
+      </div>
+      <div class="kit-block">
+        <div class="kit-classes"><code>w-notes</code><code>w-notes__title</code><code>w-note</code></div>
+        <div class="kit-demo">
+          <div class="w-notes">
+            <span class="w-notes__title">The bet</span>
+            <div class="w-note"><span class="w-mark">1</span><p><strong>Money first.</strong> The next payment is the largest thing on the page because it is the reason people open it.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-sec">
+    <h2 class="w-h2">Layout</h2>
+    <div class="kit-classes"><code>w-stack</code><code>w-row</code><code>w-row--top</code><code>w-wrap</code><code>w-between</code><code>w-end</code><code>w-center</code><code>w-grow</code><code>w-grid</code><code>--w-min</code><code>w-grid-2 / 3 / 4</code><code>w-gap-1 … w-gap-7</code><code>w-pad</code><code>w-pad-sm</code><code>w-main</code></div>
+    <div class="kit-demo w-stack w-gap-4">
+      <div class="w-grid-4">
+        <div class="w-card w-card--flat"><span class="w-line w-line--50"></span></div>
+        <div class="w-card w-card--flat"><span class="w-line w-line--70"></span></div>
+        <div class="w-card w-card--flat"><span class="w-line w-line--30"></span></div>
+        <div class="w-card w-card--flat"><span class="w-line w-line--50"></span></div>
+      </div>
+      <p class="w-text w-muted">Spacing steps are 4, 8, 12, 16, 24, 32, 48, 64. Grids drop to two columns under 900px and one under 640px.</p>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

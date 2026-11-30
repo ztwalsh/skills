@@ -7,7 +7,7 @@ The agent skills I use every day with Claude Code, by Zachary Walsh. Each one is
 | Skill | What it does |
 |---|---|
 | [logo](logo) | Explores a logo mark in rounds: dozens of numbered vector marks in a grid, each shown beside the wordmark, on an app icon and at small sizes. You pick by number, the next round grows from the picks, and the finished mark exports as SVG, PNG or JPG. Every pick is recorded with its reason. |
-| [brainstorm](brainstorm) | Brainstorms a design or product problem as numbered ideas in a `playground/` folder, built in the project's own stack and browsed through one standard viewer. Records each pick and why. |
+| [brainstorm](brainstorm) | Brainstorms a design or product problem as numbered ideas in a `playground/` folder, as quick wireframes or full designs in the project's own stack. Each idea is screenshotted and checked by a fresh reviewer before you see it, then browsed and compared in one standard viewer. Records each pick and why. |
 | [stageshow](stageshow) | Builds faux product UI as stills or animated demos. **By Benji Taylor**, not me. See the note below. |
 
 ## Build loop
@@ -40,7 +40,7 @@ Copying the folder works too. A link means a `git pull` updates the skill.
 Three skills need more than a link:
 
 - **brain** and **social-log** each use a hook that runs after a commit. See `brain/install.md` and `social-log/install.md`.
-- **brainstorm** uses **stageshow** to draw its illustrations, so install both.
+- **brainstorm** uses **stageshow** to draw thumbnails for full-fidelity ideas, so install both if you want them; wireframes do not need it. Its screenshots use Playwright when one is installed. See `brainstorm/README.md`.
 
 Some skills work together but none requires the others: `ship` uses `code-reviewer` when it is installed, `ticket-queue-init` runs tickets through `ship`, and `brainstorm`, `logo` and `ship` read a repo's `brain/` folder when there is one.
 

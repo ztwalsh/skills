@@ -1,9 +1,11 @@
 # Illustrations
 
-Every idea gets one square illustration, made with the **Stageshow** skill. It is the idea's
-thumbnail everywhere in the playground. It is an illustration of the idea, not a screenshot of
-it: direct screenshots come out at the wrong scale and shape, and a thumbnail has one job, which
-is to let someone tell this idea from the one beside it at a glance.
+Every idea in a full-fidelity pass gets one square illustration, made with the **Stageshow**
+skill, when it can be used. Wire passes do not: their thumbnails are direct screenshots from
+`shot.mjs --thumbs` (see `reference/wireframes.md`), because a wireframe is already simple. The
+illustration is the idea's thumbnail everywhere in the playground. A thumbnail has one job, which
+is to let someone tell this idea from the one beside it at a glance. An illustration does that
+best, because it crops in on the part that differs; a screenshot is the fallback (see the end).
 
 ## What to make
 
@@ -12,7 +14,8 @@ is to let someone tell this idea from the one beside it at a glance.
 - **One idea, one focal point.** Show the part of the idea that makes it different from the
   others in the pass, cropped in on it. Five thumbnails of five whole pages look the same.
 - **In the project's own look.** The illustration shows the idea, so it uses the host project's
-  tokens, type and components, mapped as Stageshow's `references/looks.md` describes. It does
+  tokens, type and components (or the brainstorm's `LOOK.md`), mapped as Stageshow's
+  `references/looks.md` describes. It does
   not use the playground shell's look.
 - **On the shell's ground.** The frame's background is the shell's dark ground (`--paper` in
   `playground/shell-tokens.css`), so thumbnails sit in the grid without a box around them. If the
@@ -28,9 +31,9 @@ diagram still with the same frame rules, rather than forcing fake UI.
 
 Invoke the `stageshow` skill and follow its workflow for a still (medium and place, look, start
 from the closest gold example, frame, rehearse). Its skill folder holds the kit, the examples
-and the filming script. It is normally at
-`/path/to/skills-repo/stageshow`; if it is not there, find it with
-the Skill tool's base directory for `stageshow`.
+and the filming script. When both skills were installed from the same repo, it sits beside this
+skill's folder (`../stageshow` from the folder that holds this skill's `SKILL.md`). Otherwise use
+the base directory the Skill tool reports when it loads `stageshow`.
 
 Where to build the stage depends on the host project:
 
@@ -38,15 +41,18 @@ Where to build the stage depends on the host project:
 |---|---|---|
 | React, with the Stageshow kit already in the repo | In the idea's folder (`illustration/`), importing the repo's kit | Through the project's own dev server, with Stageshow's `scripts/film.mjs --still` |
 | React, without the kit | Same, after copying the kit in as Stageshow's skill describes, if the user agrees to adding it | Same |
-| Anything else (Swift, plain HTML, no web stack) | In the Stageshow skill folder as `examples/pg-<slug>-<id>/`, where its preview picks it up | Stageshow's own preview (`npm run dev` there) and `scripts/film.mjs "<preview>/?capture=pg-<slug>-<id>" --select '#example' --still --out <thumb path>` |
+| Anything else (Swift, plain HTML, no web stack) | In a working copy of Stageshow, as `examples/pg-<slug>-<id>/`, where its preview picks it up | That copy's preview (`npm run dev` there) and `scripts/film.mjs "<preview>/?capture=pg-<slug>-<id>" --select '#example' --still --out <thumb path>` |
 
 For the last row:
 
-- The Stageshow folder needs its dependencies installed once (`npm install` inside it). Ask the
-  user before running it the first time.
+- **Never build or install inside the installed Stageshow folder.** It is shared and may be
+  read-only. Copy it, without `node_modules`, to the session's scratch or temp folder, outside
+  the repo, and run `npm install` in the copy. One copy serves every idea in the pass.
+- The install needs the user's yes. **Ask when you start a full pass** (Step 2), not after the
+  check, so the answer is in before the thumbnails are due. Record it as a user `note` entry
+  with their words.
 - When the still is filmed, **move the stage's source into the idea's folder** as
-  `illustration/` and delete `examples/pg-<slug>-<id>/` from the Stageshow folder. The skill
-  folder is shared; do not leave project work in it.
+  `illustration/`. The working copy can be deleted when the pass is done.
 
 Save the result as `thumb.png` in the idea's folder, and set the idea's `thumb` in
 `brainstorm.json`.
@@ -63,6 +69,14 @@ Fix the worst one first. Stageshow's own rehearsal gate applies to each still.
 
 ## When Stageshow cannot be used
 
-If the skill is missing, or the user declines the install, do not substitute screenshots. Leave
-`thumb` unset: the shell shows a typographic tile with the idea's number and name. Say in the
-report that illustrations were skipped and why.
+If the skill is missing, or the user declines the install, make screenshot thumbnails instead:
+a grid of number tiles cannot be picked from by eye.
+
+```
+node playground/shell/shot.mjs <slug> --pass <n> --thumbs
+```
+
+Set `"thumbFrom": "phone"` on the pass first when its ideas are phone-first, so each thumbnail
+is the whole phone screen rather than the top of a desktop page (`reference/metadata.md`,
+Thumbnails). Look at the grid as above. Say in the report that the thumbnails are screenshots
+and that Stageshow illustrations would tell the ideas apart better.
