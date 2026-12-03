@@ -32,6 +32,8 @@ The agent skills I use every day with Claude Code, by Zachary Walsh. Each one is
 | Skill | What it does |
 |---|---|
 | [ooo-catchup](ooo-catchup) | After time off, pulls unread Slack (DMs, mentions, replies to my threads) and email through Zapier MCP into a sheet sorted by urgency, with checkboxes. Trashes calendar invite email and cold sales email. |
+| [process-transcript](process-transcript) | Pulls Granola transcripts through MCP (or takes a pasted one), files each note by who met, with frontmatter and the full transcript, pulls out my own action items, adds a dated entry to the running history file of every topic the meeting covered, and makes a Trello recap card. |
+| [vp-design-document-review](vp-design-document-review) | Reviews a strategy doc, experience review, vision spec or PRD as a VP of Design: first whether it needs VP attention at all, then a verdict and analysis across strategy, design and leadership. |
 
 ## Install
 
@@ -53,6 +55,7 @@ Some skills work together but none requires the others: `ship` uses `code-review
 ## Notes
 
 - **social-log** and **social-draft** are written for my own setup. They name me and expect a build log at `~/sites/personal-projects/social/`. Change both before you use them.
+- **process-transcript** and **vp-design-document-review** are written for my own notes vault. They name me and expect its folders (`people/`, `meetings/`, `topics/`, `me/`, `_system/routing.md`). process-transcript also needs your own Trello board, list and connection IDs in place of the `<YOUR_…>` placeholders, and it commits and pushes the vault at the end of each run.
 - **stageshow** is an unmodified copy of [benjitaylor/skills](https://github.com/benjitaylor/skills) (`stageshow/`, commit `8020574`, 31 October 2026). It keeps its own `LICENSE` and `NOTICE.md`. For the current version, install it from the source: `npx skills add benjitaylor/skills --skill stageshow`.
 
 ## Licence
