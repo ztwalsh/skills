@@ -1,9 +1,19 @@
 ---
 name: ticket-planner
-description: Acts as a PM breaking a big, underspecified idea into a sequence of individually-shippable tickets, written directly into a repo's tickets/ folder in the exact format ticket-queue-init scaffolds — so each one gets auto-picked up by that repo's ticket queue and run through its ship skill unattended. Use when the user has a large or vague idea ("I want to add X", "let's build Y") and wants it turned into a real backlog instead of one giant ticket, or asks to "break this down into tickets," "plan this out," "turn this into a backlog," or "split this into work items."
+description: Acts as a PM breaking a big, underspecified idea into a sequence of individually-shippable tickets. In a repo that uses Cloving (has `.cloving/`), each ticket becomes a GitHub issue that Cloving builds once it carries the `cloving: ready` label; otherwise tickets are written into the repo's tickets/ folder in the exact format ticket-queue-init scaffolds, for that repo's ticket queue and ship skill. Use when the user has a large or vague idea ("I want to add X", "let's build Y") and wants it turned into a real backlog instead of one giant ticket, or asks to "break this down into tickets," "plan this out," "turn this into a backlog," or "split this into work items."
 ---
 
 # ticket-planner: turn a big idea into a queue of shippable tickets
+
+## Which kind of repo is this?
+
+Check first, because the output is different:
+
+- **Cloving repo** (a `.cloving/` folder with a `develop` workflow): tickets are
+  **GitHub issues**. Steps 0 and 1 apply as written; then follow
+  **Cloving repos** below instead of Steps 2 and 3. Never write `tickets/` files here.
+- **Ticket-queue repo** (a `tickets/` folder): everything below applies as written.
+- **Neither:** say so and ask which the user wants. Don't scaffold either one.
 
 This is the PM half of the pipeline `ticket-queue-init` scaffolds and `ship`
 executes: you take a big, fuzzy idea and produce a *sequence* of small,
@@ -125,10 +135,66 @@ WatchPaths behavior). Before writing multiple tickets in one pass:
   Writing one ticket at a time as you go, narrating each, is also fine and
   often better than a silent batch — it lets the user redirect mid-plan.
 
+## Cloving repos: write GitHub issues
+
+Find the repo with `gh repo view --json nameWithOwner` (or the `--repo` in
+`.cloving/config.json`'s ticket command). Read `.cloving/lessons.md` if it exists:
+it is what earlier runs learned. Skim open issues (`gh issue list`) so you don't
+duplicate queued work.
+
+**What Cloving does with an issue.** When the queue picks an issue, the agent
+gets its title and body and nothing else: no chat, no earlier issues. It builds
+in a fresh work tree cut from `origin/main`, a review turn checks the result,
+and a person approves the merge. So:
+
+- **The body must stand alone.** Name the files or screens when you know them
+  (read the code first, never guess a path), link the brain decision or
+  DESIGN.md section that applies, and say what is out of bounds.
+- **Use this body shape** (Cloving reads the `## Dependencies` heading):
+
+  ```markdown
+  ## What
+  <the change, one or two short paragraphs>
+
+  ## Why
+  <the reason, quoting the user when they gave one>
+
+  ## Acceptance criteria
+  - <checkable outcome>
+  - Lint and build pass.
+
+  ## Dependencies
+  Needs #12.
+  ```
+
+  Leave out `## Dependencies` when there are none. A dependency is written as a
+  sentence starting with "Needs" naming the issue numbers ("Needs #12 and #14.").
+  Cloving skips an issue until every issue it needs is **closed**, which happens
+  when that issue's PR is merged.
+- **Order is creation order.** Cloving picks the oldest ready issue first, so
+  create issues in the order they should be built, and create a dependency
+  before anything that needs it (you need its number anyway).
+- **Merged work only.** A ticket that builds on another's code must name it under
+  Dependencies, because each run starts from `main` and can't see an unmerged PR.
+
+**Labels are the trigger.** Adding `cloving: ready` queues an issue, and the
+running service starts building it within minutes, spending real money against
+the daily cap. Cloving manages `cloving: in progress` and `cloving: blocked`
+itself; never set those.
+
+**Confirm, then create.** Show the user the full list (order, title, one-line
+summary, dependencies) and ask two things in one question: create them, and
+label them ready now or leave them unlabelled for later. Say whether the service
+is running (`curl -s http://127.0.0.1:3663/api/v1/service`; `"up":true` means it
+will start building). Then create each issue in order with
+`gh issue create --title ... --body-file ...` (plus `--label "cloving: ready"` if
+approved), and report the issue numbers and links.
+
 ## What this skill does not do
 
 - Doesn't scaffold `tickets/`/`automation/` itself — that's
-  `ticket-queue-init`, run once per repo before this skill is useful.
+  `ticket-queue-init`, run once per repo before this skill is useful. Nor does it
+  set up Cloving.
 - Doesn't implement anything, doesn't touch app code, doesn't run `ship`
   directly — it only writes ticket files for the existing automation (or a
   human) to pick up.
